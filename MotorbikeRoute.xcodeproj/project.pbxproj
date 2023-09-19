@@ -1,0 +1,680 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		FA28D0692A9B6F94006A8AB3 /* MainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA28D0682A9B6F94006A8AB3 /* MainView.swift */; };
+		FA28D06B2A9B6F99006A8AB3 /* TrackingPointsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA28D06A2A9B6F99006A8AB3 /* TrackingPointsView.swift */; };
+		FA28D06D2A9B6FAA006A8AB3 /* LocationTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA28D06C2A9B6FAA006A8AB3 /* LocationTracker.swift */; };
+		FA28D06F2A9B6FAF006A8AB3 /* LocationObserver.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA28D06E2A9B6FAF006A8AB3 /* LocationObserver.swift */; };
+		FA28D0712A9B6FBA006A8AB3 /* TrackedRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA28D0702A9B6FBA006A8AB3 /* TrackedRoute.swift */; };
+		FA62B3122A9F7ED1005E74EE /* TrackedPoints.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA62B3112A9F7ED1005E74EE /* TrackedPoints.swift */; };
+		FABFAADB2A9E44EE00556D25 /* TrackedRouteModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = FABFAADA2A9E44EE00556D25 /* TrackedRouteModel.swift */; };
+		FABFAADD2A9E818200556D25 /* PlaygroundView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FABFAADC2A9E818200556D25 /* PlaygroundView.swift */; };
+		FAC06D242A9B5747002B70F2 /* MotorbikeRouteApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAC06D232A9B5747002B70F2 /* MotorbikeRouteApp.swift */; };
+		FAC06D262A9B5747002B70F2 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAC06D252A9B5747002B70F2 /* ContentView.swift */; };
+		FAC06D282A9B5747002B70F2 /* TrackPoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAC06D272A9B5747002B70F2 /* TrackPoint.swift */; };
+		FAC06D2A2A9B5749002B70F2 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = FAC06D292A9B5749002B70F2 /* Assets.xcassets */; };
+		FAC06D2F2A9B5749002B70F2 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = FAC06D2E2A9B5749002B70F2 /* Preview Assets.xcassets */; };
+		FAC06D392A9B5749002B70F2 /* MotorbikeRouteTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAC06D382A9B5749002B70F2 /* MotorbikeRouteTests.swift */; };
+		FAC06D432A9B5749002B70F2 /* MotorbikeRouteUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAC06D422A9B5749002B70F2 /* MotorbikeRouteUITests.swift */; };
+		FAC06D452A9B5749002B70F2 /* MotorbikeRouteUITestsLaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAC06D442A9B5749002B70F2 /* MotorbikeRouteUITestsLaunchTests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		FAC06D352A9B5749002B70F2 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = FAC06D182A9B5747002B70F2 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = FAC06D1F2A9B5747002B70F2;
+			remoteInfo = MotorbikeRoute;
+		};
+		FAC06D3F2A9B5749002B70F2 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = FAC06D182A9B5747002B70F2 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = FAC06D1F2A9B5747002B70F2;
+			remoteInfo = MotorbikeRoute;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		FA28D0682A9B6F94006A8AB3 /* MainView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainView.swift; sourceTree = "<group>"; };
+		FA28D06A2A9B6F99006A8AB3 /* TrackingPointsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackingPointsView.swift; sourceTree = "<group>"; };
+		FA28D06C2A9B6FAA006A8AB3 /* LocationTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationTracker.swift; sourceTree = "<group>"; };
+		FA28D06E2A9B6FAF006A8AB3 /* LocationObserver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationObserver.swift; sourceTree = "<group>"; };
+		FA28D0702A9B6FBA006A8AB3 /* TrackedRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackedRoute.swift; sourceTree = "<group>"; };
+		FA62B3112A9F7ED1005E74EE /* TrackedPoints.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackedPoints.swift; sourceTree = "<group>"; };
+		FABFAADA2A9E44EE00556D25 /* TrackedRouteModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackedRouteModel.swift; sourceTree = "<group>"; };
+		FABFAADC2A9E818200556D25 /* PlaygroundView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaygroundView.swift; sourceTree = "<group>"; };
+		FAC06D202A9B5747002B70F2 /* MotorbikeRoute.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MotorbikeRoute.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		FAC06D232A9B5747002B70F2 /* MotorbikeRouteApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MotorbikeRouteApp.swift; sourceTree = "<group>"; };
+		FAC06D252A9B5747002B70F2 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		FAC06D272A9B5747002B70F2 /* TrackPoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackPoint.swift; sourceTree = "<group>"; };
+		FAC06D292A9B5749002B70F2 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		FAC06D2B2A9B5749002B70F2 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		FAC06D2C2A9B5749002B70F2 /* MotorbikeRoute.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MotorbikeRoute.entitlements; sourceTree = "<group>"; };
+		FAC06D2E2A9B5749002B70F2 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
+		FAC06D342A9B5749002B70F2 /* MotorbikeRouteTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MotorbikeRouteTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		FAC06D382A9B5749002B70F2 /* MotorbikeRouteTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MotorbikeRouteTests.swift; sourceTree = "<group>"; };
+		FAC06D3E2A9B5749002B70F2 /* MotorbikeRouteUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MotorbikeRouteUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		FAC06D422A9B5749002B70F2 /* MotorbikeRouteUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MotorbikeRouteUITests.swift; sourceTree = "<group>"; };
+		FAC06D442A9B5749002B70F2 /* MotorbikeRouteUITestsLaunchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MotorbikeRouteUITestsLaunchTests.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		FAC06D1D2A9B5747002B70F2 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FAC06D312A9B5749002B70F2 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FAC06D3B2A9B5749002B70F2 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		FAC06D172A9B5747002B70F2 = {
+			isa = PBXGroup;
+			children = (
+				FAC06D222A9B5747002B70F2 /* MotorbikeRoute */,
+				FAC06D372A9B5749002B70F2 /* MotorbikeRouteTests */,
+				FAC06D412A9B5749002B70F2 /* MotorbikeRouteUITests */,
+				FAC06D212A9B5747002B70F2 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		FAC06D212A9B5747002B70F2 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				FAC06D202A9B5747002B70F2 /* MotorbikeRoute.app */,
+				FAC06D342A9B5749002B70F2 /* MotorbikeRouteTests.xctest */,
+				FAC06D3E2A9B5749002B70F2 /* MotorbikeRouteUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		FAC06D222A9B5747002B70F2 /* MotorbikeRoute */ = {
+			isa = PBXGroup;
+			children = (
+				FAC06D232A9B5747002B70F2 /* MotorbikeRouteApp.swift */,
+				FAC06D252A9B5747002B70F2 /* ContentView.swift */,
+				FA28D0682A9B6F94006A8AB3 /* MainView.swift */,
+				FA28D06A2A9B6F99006A8AB3 /* TrackingPointsView.swift */,
+				FAC06D272A9B5747002B70F2 /* TrackPoint.swift */,
+				FA28D06C2A9B6FAA006A8AB3 /* LocationTracker.swift */,
+				FA28D06E2A9B6FAF006A8AB3 /* LocationObserver.swift */,
+				FA28D0702A9B6FBA006A8AB3 /* TrackedRoute.swift */,
+				FA62B3112A9F7ED1005E74EE /* TrackedPoints.swift */,
+				FABFAADA2A9E44EE00556D25 /* TrackedRouteModel.swift */,
+				FAC06D292A9B5749002B70F2 /* Assets.xcassets */,
+				FAC06D2B2A9B5749002B70F2 /* Info.plist */,
+				FAC06D2C2A9B5749002B70F2 /* MotorbikeRoute.entitlements */,
+				FAC06D2D2A9B5749002B70F2 /* Preview Content */,
+				FABFAADC2A9E818200556D25 /* PlaygroundView.swift */,
+			);
+			path = MotorbikeRoute;
+			sourceTree = "<group>";
+		};
+		FAC06D2D2A9B5749002B70F2 /* Preview Content */ = {
+			isa = PBXGroup;
+			children = (
+				FAC06D2E2A9B5749002B70F2 /* Preview Assets.xcassets */,
+			);
+			path = "Preview Content";
+			sourceTree = "<group>";
+		};
+		FAC06D372A9B5749002B70F2 /* MotorbikeRouteTests */ = {
+			isa = PBXGroup;
+			children = (
+				FAC06D382A9B5749002B70F2 /* MotorbikeRouteTests.swift */,
+			);
+			path = MotorbikeRouteTests;
+			sourceTree = "<group>";
+		};
+		FAC06D412A9B5749002B70F2 /* MotorbikeRouteUITests */ = {
+			isa = PBXGroup;
+			children = (
+				FAC06D422A9B5749002B70F2 /* MotorbikeRouteUITests.swift */,
+				FAC06D442A9B5749002B70F2 /* MotorbikeRouteUITestsLaunchTests.swift */,
+			);
+			path = MotorbikeRouteUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		FAC06D1F2A9B5747002B70F2 /* MotorbikeRoute */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FAC06D482A9B5749002B70F2 /* Build configuration list for PBXNativeTarget "MotorbikeRoute" */;
+			buildPhases = (
+				FAC06D1C2A9B5747002B70F2 /* Sources */,
+				FAC06D1D2A9B5747002B70F2 /* Frameworks */,
+				FAC06D1E2A9B5747002B70F2 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MotorbikeRoute;
+			productName = MotorbikeRoute;
+			productReference = FAC06D202A9B5747002B70F2 /* MotorbikeRoute.app */;
+			productType = "com.apple.product-type.application";
+		};
+		FAC06D332A9B5749002B70F2 /* MotorbikeRouteTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FAC06D4B2A9B5749002B70F2 /* Build configuration list for PBXNativeTarget "MotorbikeRouteTests" */;
+			buildPhases = (
+				FAC06D302A9B5749002B70F2 /* Sources */,
+				FAC06D312A9B5749002B70F2 /* Frameworks */,
+				FAC06D322A9B5749002B70F2 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				FAC06D362A9B5749002B70F2 /* PBXTargetDependency */,
+			);
+			name = MotorbikeRouteTests;
+			productName = MotorbikeRouteTests;
+			productReference = FAC06D342A9B5749002B70F2 /* MotorbikeRouteTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		FAC06D3D2A9B5749002B70F2 /* MotorbikeRouteUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FAC06D4E2A9B5749002B70F2 /* Build configuration list for PBXNativeTarget "MotorbikeRouteUITests" */;
+			buildPhases = (
+				FAC06D3A2A9B5749002B70F2 /* Sources */,
+				FAC06D3B2A9B5749002B70F2 /* Frameworks */,
+				FAC06D3C2A9B5749002B70F2 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				FAC06D402A9B5749002B70F2 /* PBXTargetDependency */,
+			);
+			name = MotorbikeRouteUITests;
+			productName = MotorbikeRouteUITests;
+			productReference = FAC06D3E2A9B5749002B70F2 /* MotorbikeRouteUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		FAC06D182A9B5747002B70F2 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+					FAC06D1F2A9B5747002B70F2 = {
+						CreatedOnToolsVersion = 15.0;
+					};
+					FAC06D332A9B5749002B70F2 = {
+						CreatedOnToolsVersion = 15.0;
+						TestTargetID = FAC06D1F2A9B5747002B70F2;
+					};
+					FAC06D3D2A9B5749002B70F2 = {
+						CreatedOnToolsVersion = 15.0;
+						TestTargetID = FAC06D1F2A9B5747002B70F2;
+					};
+				};
+			};
+			buildConfigurationList = FAC06D1B2A9B5747002B70F2 /* Build configuration list for PBXProject "MotorbikeRoute" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = FAC06D172A9B5747002B70F2;
+			productRefGroup = FAC06D212A9B5747002B70F2 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				FAC06D1F2A9B5747002B70F2 /* MotorbikeRoute */,
+				FAC06D332A9B5749002B70F2 /* MotorbikeRouteTests */,
+				FAC06D3D2A9B5749002B70F2 /* MotorbikeRouteUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		FAC06D1E2A9B5747002B70F2 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FAC06D2F2A9B5749002B70F2 /* Preview Assets.xcassets in Resources */,
+				FAC06D2A2A9B5749002B70F2 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FAC06D322A9B5749002B70F2 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FAC06D3C2A9B5749002B70F2 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		FAC06D1C2A9B5747002B70F2 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FAC06D262A9B5747002B70F2 /* ContentView.swift in Sources */,
+				FABFAADD2A9E818200556D25 /* PlaygroundView.swift in Sources */,
+				FA28D06B2A9B6F99006A8AB3 /* TrackingPointsView.swift in Sources */,
+				FA28D0712A9B6FBA006A8AB3 /* TrackedRoute.swift in Sources */,
+				FA28D0692A9B6F94006A8AB3 /* MainView.swift in Sources */,
+				FA62B3122A9F7ED1005E74EE /* TrackedPoints.swift in Sources */,
+				FAC06D282A9B5747002B70F2 /* TrackPoint.swift in Sources */,
+				FA28D06F2A9B6FAF006A8AB3 /* LocationObserver.swift in Sources */,
+				FAC06D242A9B5747002B70F2 /* MotorbikeRouteApp.swift in Sources */,
+				FA28D06D2A9B6FAA006A8AB3 /* LocationTracker.swift in Sources */,
+				FABFAADB2A9E44EE00556D25 /* TrackedRouteModel.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FAC06D302A9B5749002B70F2 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FAC06D392A9B5749002B70F2 /* MotorbikeRouteTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FAC06D3A2A9B5749002B70F2 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FAC06D432A9B5749002B70F2 /* MotorbikeRouteUITests.swift in Sources */,
+				FAC06D452A9B5749002B70F2 /* MotorbikeRouteUITestsLaunchTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		FAC06D362A9B5749002B70F2 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = FAC06D1F2A9B5747002B70F2 /* MotorbikeRoute */;
+			targetProxy = FAC06D352A9B5749002B70F2 /* PBXContainerItemProxy */;
+		};
+		FAC06D402A9B5749002B70F2 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = FAC06D1F2A9B5747002B70F2 /* MotorbikeRoute */;
+			targetProxy = FAC06D3F2A9B5749002B70F2 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		FAC06D462A9B5749002B70F2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		FAC06D472A9B5749002B70F2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		FAC06D492A9B5749002B70F2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO;
+				CODE_SIGN_ENTITLEMENTS = MotorbikeRoute/MotorbikeRoute.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "\"MotorbikeRoute/Preview Content\"";
+				DEVELOPMENT_TEAM = GNGL9A39VR;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = MotorbikeRoute/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Motorbike Route";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.navigation";
+				INFOPLIST_KEY_NSLocationAlwaysUsageDescription = "Location is only used to display your position in the map. Select always allow to track your position even if the app is in background.";
+				INFOPLIST_KEY_NSLocationUsageDescription = "Location is needed to create tracking points";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Location is only used to display your position in the map. Select always allow to track your position even if the app is in background.";
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]" = YES;
+				INFOPLIST_KEY_UIRequiredDeviceCapabilities = "location-services";
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphoneos*]" = UIStatusBarStyleDefault;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				"INFOPLIST_KEY_UISupportsDocumentBrowser[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UISupportsDocumentBrowser[sdk=iphonesimulator*]" = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.farbflash.MotorbikeRoute;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		FAC06D4A2A9B5749002B70F2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO;
+				CODE_SIGN_ENTITLEMENTS = MotorbikeRoute/MotorbikeRoute.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "\"MotorbikeRoute/Preview Content\"";
+				DEVELOPMENT_TEAM = GNGL9A39VR;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = MotorbikeRoute/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Motorbike Route";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.navigation";
+				INFOPLIST_KEY_NSLocationAlwaysUsageDescription = "Location is only used to display your position in the map. Select always allow to track your position even if the app is in background.";
+				INFOPLIST_KEY_NSLocationUsageDescription = "Location is needed to create tracking points";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Location is only used to display your position in the map. Select always allow to track your position even if the app is in background.";
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]" = YES;
+				INFOPLIST_KEY_UIRequiredDeviceCapabilities = "location-services";
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphoneos*]" = UIStatusBarStyleDefault;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				"INFOPLIST_KEY_UISupportsDocumentBrowser[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UISupportsDocumentBrowser[sdk=iphonesimulator*]" = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.farbflash.MotorbikeRoute;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		FAC06D4C2A9B5749002B70F2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = GNGL9A39VR;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MACOSX_DEPLOYMENT_TARGET = 13.5;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.farbflash.MotorbikeRouteTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MotorbikeRoute.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/MotorbikeRoute";
+			};
+			name = Debug;
+		};
+		FAC06D4D2A9B5749002B70F2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = GNGL9A39VR;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MACOSX_DEPLOYMENT_TARGET = 13.5;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.farbflash.MotorbikeRouteTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MotorbikeRoute.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/MotorbikeRoute";
+			};
+			name = Release;
+		};
+		FAC06D4F2A9B5749002B70F2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = GNGL9A39VR;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MACOSX_DEPLOYMENT_TARGET = 13.5;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.farbflash.MotorbikeRouteUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = MotorbikeRoute;
+			};
+			name = Debug;
+		};
+		FAC06D502A9B5749002B70F2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = GNGL9A39VR;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MACOSX_DEPLOYMENT_TARGET = 13.5;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.farbflash.MotorbikeRouteUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = MotorbikeRoute;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		FAC06D1B2A9B5747002B70F2 /* Build configuration list for PBXProject "MotorbikeRoute" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FAC06D462A9B5749002B70F2 /* Debug */,
+				FAC06D472A9B5749002B70F2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		FAC06D482A9B5749002B70F2 /* Build configuration list for PBXNativeTarget "MotorbikeRoute" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FAC06D492A9B5749002B70F2 /* Debug */,
+				FAC06D4A2A9B5749002B70F2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		FAC06D4B2A9B5749002B70F2 /* Build configuration list for PBXNativeTarget "MotorbikeRouteTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FAC06D4C2A9B5749002B70F2 /* Debug */,
+				FAC06D4D2A9B5749002B70F2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		FAC06D4E2A9B5749002B70F2 /* Build configuration list for PBXNativeTarget "MotorbikeRouteUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FAC06D4F2A9B5749002B70F2 /* Debug */,
+				FAC06D502A9B5749002B70F2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = FAC06D182A9B5747002B70F2 /* Project object */;
+}

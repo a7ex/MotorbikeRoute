@@ -1,0 +1,118 @@
+//
+//  TrackedRoute.swift
+//  RouteTracker
+//
+//  Created by Alex da Franca on 26.08.23.
+//
+
+import SwiftUI
+import SwiftData
+import MapKit
+import Combine
+
+enum DirectionOnMap {
+    case rightToLeft, leftToRight
+}
+
+struct TrackedRoute: View {
+    @Environment(\.modelContext) private var modelContext
+    @Query(sort: [SortDescriptor(\TrackPoint.timestamp)])
+    private var trackpoints: [TrackPoint]
+    
+#if os(iOS)
+    @StateObject private var locationObserver = LocationObserver()
+#endif
+    
+    @StateObject private var model = TrackedRouteModel()
+    
+    @State private var mapType = MapType.standard
+    @State private var mapStyle = MapStyle.standard(elevation: .realistic)
+    
+    enum MapType {
+        case standard, hybrid
+    }
+    
+    var body: some View {
+        Map() {
+            if model.coords.count > 4 {
+                MapPolyline(coordinates: model.coords)
+                    .stroke(.blue, lineWidth: 6)
+                
+                if let currentCoordinate = model.currentCoordinate {
+                    Marker(
+                        model.markerText,
+                        image: model.direction == .rightToLeft ? "motorbikeRTL": "motorbikeLTR",
+                        coordinate: currentCoordinate
+                    )
+                }
+            }
+        }
+        .overlay(alignment: .bottomLeading) {
+            Button {
+                if mapType == .standard {
+                    mapType = .hybrid
+                    mapStyle = .hybrid(elevation: .realistic)
+                } else {
+                    mapType = .standard
+                    mapStyle = .standard(elevation: .realistic)
+                }
+            } label: {
+                Image(systemName: (mapType == .standard) ? "building.2": "map")
+            }
+            .padding(4)
+            .background(.thickMaterial)
+            .clipShape(RoundedRectangle(cornerRadius: 6))
+            .padding([.leading, .bottom], 6)
+        }
+        .mapStyle(mapStyle) // standard, hybrid or imagery
+        .safeAreaInset(edge: .bottom) {
+            HStack {
+                Spacer()
+                VStack {
+                    Text(model.infoText)
+                        .padding(.top, 4)
+                    Slider(value: $model.sliderValue)
+                        .padding([.leading, .trailing, .bottom], 8)
+                        .disabled(model.isCalculating)
+                
+                }
+                Spacer()
+            }
+            .background(.thinMaterial)
+        }
+        .onAppear {
+            model.trackpoints = trackpoints
+        }
+        .onMapCameraChange { context in
+            model.recalculateRegion(for: context.region)
+        }
+        .mapControls {
+            MapUserLocationButton()
+            MapPitchToggle()
+            MapCompass()
+            MapScaleView()
+        }
+        .toolbar {
+#if os(iOS)
+            ToolbarItem {
+                if locationObserver.isTracking {
+                    Button("Stop") {
+                        locationObserver.stopTrackingLocations()
+                    }
+                } else {
+                    Button("Track") {
+                        locationObserver.startTrackingLocations(into: modelContext)
+                    }
+                }
+            }
+            ToolbarItem {
+                NavigationLink {
+                    TrackedPoints(modelContext: modelContext, model: model)
+                } label: {
+                    Label("List", systemImage: "list.bullet.circle")
+                }
+            }
+#endif
+        }
+    }
+}

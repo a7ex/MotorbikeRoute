@@ -1,0 +1,43 @@
+//
+//  MotorbikeRouteApp.swift
+//  MotorbikeRoute
+//
+//  Created by Alex da Franca on 27.08.23.
+//
+
+import SwiftUI
+import SwiftData
+import UniformTypeIdentifiers
+
+@main
+struct MotorbikeRouteApp: App {
+    var body: some Scene {
+        DocumentGroup(editing: .itemDocument, migrationPlan: MotorbikeRouteMigrationPlan.self) {
+            TrackedRoute()
+        }
+    }
+}
+
+extension UTType {
+    static var itemDocument: UTType {
+        UTType(importedAs: "com.farbflash.motorbikeroute")
+    }
+}
+
+struct MotorbikeRouteMigrationPlan: SchemaMigrationPlan {
+    static var schemas: [VersionedSchema.Type] = [
+        MotorbikeRouteVersionedSchema.self,
+    ]
+
+    static var stages: [MigrationStage] = [
+        // Stages of migration between VersionedSchema, if required.
+    ]
+}
+
+struct MotorbikeRouteVersionedSchema: VersionedSchema {
+    static var versionIdentifier = Schema.Version(1, 0, 0)
+
+    static var models: [any PersistentModel.Type] = [
+        TrackPoint.self,
+    ]
+}
