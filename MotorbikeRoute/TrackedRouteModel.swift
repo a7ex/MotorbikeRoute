@@ -15,6 +15,13 @@ class TrackedRouteModel: ObservableObject {
     /// The "input" for this model: An array of earlier recorded trackPoints.
     var trackpoints = [TrackPoint]() {
         didSet {
+            trackpointsByDay = splitIntoDays()
+            filteredTrackPoints = trackpoints
+        }
+    }
+    
+    private var filteredTrackPoints = [TrackPoint]() {
+        didSet {
             coords = createCoordinateList()
         }
     }
@@ -38,6 +45,17 @@ class TrackedRouteModel: ObservableObject {
     @Published var sliderValue = 0.0 {
         didSet {
             calculateCurrentCoordinate()
+        }
+    }
+    
+    /// To segment the route to single days, we provide valide days
+    @Published var routeDays = [Date]()
+    
+    /// Which day to show
+    @Published var currentDay: Date? {
+        didSet {
+            guard let day = currentDay else { return }
+            filteredTrackPoints = filterTracksPoints(by: day)
         }
     }
     
@@ -71,6 +89,13 @@ class TrackedRouteModel: ObservableObject {
     // The subset of trackpoints, which depend on the currently visible region of the map
     private var currentTrackpoints = [TrackPoint]()
     
+    // The subset of trackpoints, which depend on the currently visible region of the map
+    private var trackpointsByDay = [Date: [TrackPoint]]() {
+        didSet {
+            routeDays = Array(trackpointsByDay.keys).sorted()
+        }
+    }
+    
     // The current trackPoint, where the marker will be shown on the map
     private var currentTrackpoint: TrackPoint? {
         didSet {
@@ -86,8 +111,27 @@ class TrackedRouteModel: ObservableObject {
     private var timer: Timer?
     
     private func createCoordinateList() -> [CLLocationCoordinate2D] {
-        return trackpoints
+        return filteredTrackPoints
             .map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude)}
+    }
+    
+    private func filterTracksPoints(by day: Date) -> [TrackPoint] {
+        guard let filtered = trackpointsByDay[day] else { return [TrackPoint]() }
+        return filtered
+    }
+    
+    private func splitIntoDays() -> [Date: [TrackPoint]] {
+        let timer = FunctionTimer()
+        var dayList = [Date: [TrackPoint]]()
+        var days = Set<Date>()
+        for trackpoint in trackpoints {
+            days.insert(trackpoint.dayDate)
+        }
+        for day in days {
+            dayList[day] = trackpoints.filter { $0.dayDate == day }
+        }
+        print(timer.elapsedTimeMessage(resetStartTime: true))
+        return dayList
     }
     
     private func calculateVisibleTrack(for visibleRegion: MKCoordinateRegion) {
@@ -101,7 +145,7 @@ class TrackedRouteModel: ObservableObject {
         let minY = long - longDelta
         let maxY = long + longDelta
         
-        currentTrackpoints = trackpoints.filter { trackPoint in
+        currentTrackpoints = filteredTrackPoints.filter { trackPoint in
             return trackPoint.latitude > minX &&
             trackPoint.latitude < maxX &&
             trackPoint.longitude > minY &&
@@ -174,7 +218,7 @@ class TrackedRouteModel: ObservableObject {
         let before = max(0, index - 1)
         let after = min(index + 1, cnt - 1)
         let speed = calculateSpeed(at: currentTrackpoints[before...after])
-        markerText = "\(trackPoint.timestamp.formatted(date: .omitted, time: .standard)) Uhr\n\(Int(speed)) km/h"
+        markerText = "\(trackPoint.timestamp.formatted(date: .omitted, time: .standard)) Uhr\n\(Int(speed)) km/h\nHöhe: \(Int(trackPoint.altitude))"
     }
     
     private func calculateSpeed(at trackPoints: ArraySlice<TrackPoint>) -> Double {
@@ -215,6 +259,15 @@ private extension TrackPoint {
         
         let distance = earthRadius * c
         return distance
+    }
+    
+    var dayDate: Date {
+        return Calendar.current.date(
+            from: Calendar.current.dateComponents(
+                [.day, .month, .year],
+                from: timestamp
+            )
+        ) ?? timestamp
     }
 }
 

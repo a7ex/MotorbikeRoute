@@ -64,6 +64,21 @@ struct TrackedRoute: View {
             .clipShape(RoundedRectangle(cornerRadius: 6))
             .padding([.leading, .bottom], 6)
         }
+        .overlay(alignment: .topLeading) {
+            Menu {
+                ForEach(model.routeDays, id: \.self) { date in
+                    Button(date.formatted(.dateTime.day().month().year())) {
+                        model.currentDay = date
+                    }
+                }
+            } label: {
+                Label("By Day", systemImage: "calendar")
+            }
+            .padding(4)
+            .background(.thickMaterial)
+            .clipShape(RoundedRectangle(cornerRadius: 6))
+            .padding([.leading, .top], 6)
+        }
         .mapStyle(mapStyle) // standard, hybrid or imagery
         .safeAreaInset(edge: .bottom) {
             HStack {
