@@ -16,7 +16,6 @@ class LocationObserver: ObservableObject {
     func startTrackingLocations(into modelContext: ModelContext) {
         self.modelContext = modelContext
         locationTracker.onUpdateLocation { trackPoint in
-            print ("inserting location into modelcontext")
             modelContext.insert(trackPoint)
         }
         locationTracker.startTrackingLocations()

@@ -1,0 +1,25 @@
+{
+  "configurations" : [
+    {
+      "id" : "33E84F4C-7C63-4D86-B912-9A9905225C56",
+      "name" : "Configuration 1",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+
+  },
+  "testTargets" : [
+    {
+      "parallelizable" : true,
+      "target" : {
+        "containerPath" : "container:MotorbikeRoute.xcodeproj",
+        "identifier" : "FAC06D332A9B5749002B70F2",
+        "name" : "MotorbikeRouteTests"
+      }
+    }
+  ],
+  "version" : 1
+}

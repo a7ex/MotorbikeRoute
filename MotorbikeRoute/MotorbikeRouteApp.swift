@@ -15,6 +15,25 @@ struct MotorbikeRouteApp: App {
         DocumentGroup(editing: .itemDocument, migrationPlan: MotorbikeRouteMigrationPlan.self) {
             TrackedRoute()
         }
+        .commands {
+            MenuCommands()
+        }
+    }
+}
+
+// key for active viewmodel
+struct ActiveViewModelKey: FocusedValueKey {
+    typealias Value = TrackedRouteModel
+}
+
+extension FocusedValues {
+    var activeViewModel: TrackedRouteModel? {
+        get {
+            self[ActiveViewModelKey.self]
+        }
+        set {
+            self[ActiveViewModelKey.self] = newValue
+        }
     }
 }
 

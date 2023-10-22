@@ -21,9 +21,7 @@ extension Array where Element == TrackPoint {
         if filepath.startAccessingSecurityScopedResource() {
             do {
                 let text = try String(contentsOf: filepath)
-                let lines = text.components(separatedBy: "\n")
-                var points = [TrackPoint]()
-                self = lines.compactMap(Self.readRecordFrom)
+                self.init(csvString: text)
             } catch {
                 throw CSVParserError.readError(error)
             }
@@ -31,7 +29,12 @@ extension Array where Element == TrackPoint {
             throw CSVParserError.accessDenied
         }
     }
-    
+
+    init(csvString data: String) {
+        let lines = data.components(separatedBy: "\n")
+        self = lines.compactMap(Self.readRecordFrom)
+    }
+
     private static let dateFmt: DateFormatter = {
         let dateFormatter = DateFormatter()
         dateFormatter.dateFormat = "yyyy-MM-dd HH:mm:ss ZZZZ"

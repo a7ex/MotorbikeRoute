@@ -128,7 +128,7 @@ struct TrackingPointsView: View {
     }
 }
 
-#Preview {
-    TrackingPointsView()
-        .modelContainer(for: TrackPoint.self, inMemory: true)
-}
+//#Preview {
+//    TrackingPointsView()
+//        .modelContainer(for: TrackPoint.self, inMemory: true)
+//}

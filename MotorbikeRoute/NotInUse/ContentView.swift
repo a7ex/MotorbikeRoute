@@ -57,7 +57,7 @@ struct ContentView: View {
     }
 }
 
-#Preview {
-    ContentView()
-        .modelContainer(for: TrackPoint.self, inMemory: true)
-}
+//#Preview {
+//    ContentView()
+//        .modelContainer(for: TrackPoint.self, inMemory: true)
+//}

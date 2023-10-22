@@ -87,7 +87,7 @@ class TrackedRouteModel: ObservableObject {
     }
     
     // The subset of trackpoints, which depend on the currently visible region of the map
-    private var currentTrackpoints = [TrackPoint]()
+    @Published var currentTrackpoints = [TrackPoint]()
     
     // The subset of trackpoints, which depend on the currently visible region of the map
     private var trackpointsByDay = [Date: [TrackPoint]]() {
@@ -97,7 +97,7 @@ class TrackedRouteModel: ObservableObject {
     }
     
     // The current trackPoint, where the marker will be shown on the map
-    private var currentTrackpoint: TrackPoint? {
+    @Published var currentTrackpoint: TrackPoint? {
         didSet {
             guard let currentTrackpoint else {
                 currentCoordinate = nil

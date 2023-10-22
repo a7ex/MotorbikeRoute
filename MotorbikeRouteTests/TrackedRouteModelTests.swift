@@ -6,6 +6,7 @@
 //
 
 import XCTest
+import SwiftData
 @testable import MotorbikeRoute
 
 final class TrackedRouteModelTests: XCTestCase {
@@ -13,6 +14,8 @@ final class TrackedRouteModelTests: XCTestCase {
     private var testData = [TrackPoint]()
 
     override func setUpWithError() throws {
+        let config = ModelConfiguration(isStoredInMemoryOnly: true)
+        let container = try ModelContainer(for: TrackPoint.self, configurations: config)
         testData = try loadTestDataFromFile()
     }
 
@@ -23,13 +26,13 @@ final class TrackedRouteModelTests: XCTestCase {
     func testInitialization() throws {
         let sut = TrackedRouteModel()
         sut.trackpoints = testData
-        XCTAssertEqual(10, sut.coords.count)
+        XCTAssertEqual(37169, sut.coords.count)
     }
 
     func testPerformanceExample() throws {
-        // This is an example of a performance test case.
+        let sut = TrackedRouteModel()
         self.measure {
-            // Put the code you want to measure the time of here.
+            sut.trackpoints = testData
         }
     }
     
@@ -37,7 +40,8 @@ final class TrackedRouteModelTests: XCTestCase {
         guard let url = Bundle(for: Self.self).url(forResource: "Route", withExtension: "csv") else {
             throw NSError(domain: "MotorbikeRouteTests", code: 1, userInfo: [NSLocalizedDescriptionKey: "Unable to find resource 'Route.csv'"])
         }
-        return try [TrackPoint](csvFilePath: url)
+        let data = try String(contentsOf: url)
+        return [TrackPoint](csvString: data)
     }
 
 }

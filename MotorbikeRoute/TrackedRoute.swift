@@ -24,7 +24,7 @@ struct TrackedRoute: View {
 #endif
     
     @StateObject private var model = TrackedRouteModel()
-    
+
     @State private var mapType = MapType.standard
     @State private var mapStyle = MapStyle.standard(elevation: .realistic)
     @State private var position: MapCameraPosition = .automatic
@@ -34,101 +34,112 @@ struct TrackedRoute: View {
     }
     
     var body: some View {
-        Map(position: $position) {
-            if model.coords.count > 4 {
-                MapPolyline(coordinates: model.coords)
-                    .stroke(.blue, lineWidth: 6)
-                
-                if let currentCoordinate = model.currentCoordinate {
-                    Marker(
-                        model.markerText,
-                        image: model.direction == .rightToLeft ? "motorbikeRTL": "motorbikeLTR",
-                        coordinate: currentCoordinate
-                    )
-                }
-            }
-        }
-        .overlay(alignment: .bottomLeading) {
-            Button {
-                if mapType == .standard {
-                    mapType = .hybrid
-                    mapStyle = .hybrid(elevation: .realistic)
-                } else {
-                    mapType = .standard
-                    mapStyle = .standard(elevation: .realistic)
-                }
-            } label: {
-                Image(systemName: (mapType == .standard) ? "building.2": "map")
-            }
-            .padding(4)
-            .background(.thickMaterial)
-            .clipShape(RoundedRectangle(cornerRadius: 6))
-            .padding([.leading, .bottom], 6)
-        }
-        .overlay(alignment: .topLeading) {
-            Menu {
-                ForEach(model.routeDays, id: \.self) { date in
-                    Button(date.formatted(.dateTime.day().month().year())) {
-                        model.currentDay = date
-                        position = .automatic
-                    }
-                }
-            } label: {
-                Label("By Day", systemImage: "calendar")
-            }
-            .padding(4)
-            .background(.thickMaterial)
-            .clipShape(RoundedRectangle(cornerRadius: 6))
-            .padding([.leading, .top], 6)
-        }
-        .mapStyle(mapStyle) // standard, hybrid or imagery
-        .safeAreaInset(edge: .bottom) {
-            HStack {
-                Spacer()
-                VStack {
-                    Text(model.infoText)
-                        .padding(.top, 4)
-                    Slider(value: $model.sliderValue)
-                        .padding([.leading, .trailing, .bottom], 8)
-                        .disabled(model.isCalculating)
-                
-                }
-                Spacer()
-            }
-            .background(.thinMaterial)
-        }
-        .onAppear {
-            model.trackpoints = trackpoints
-        }
-        .onMapCameraChange { context in
-            model.recalculateRegion(for: context.region)
-        }
-        .mapControls {
-            MapUserLocationButton()
-            MapPitchToggle()
-            MapCompass()
-            MapScaleView()
-        }
-        .toolbar {
-#if os(iOS)
-            ToolbarItem {
-                if locationObserver.isTracking {
-                    Button("Stop") {
-                        locationObserver.stopTrackingLocations()
-                    }
-                } else {
-                    Button("Track") {
-                        locationObserver.startTrackingLocations(into: modelContext)
+        NavigationView {
+#if os(macOS)
+            Text("Left side")
+#endif
+            Map(position: $position) {
+                if model.coords.count > 4 {
+                    MapPolyline(coordinates: model.coords)
+                        .stroke(.blue, lineWidth: 6)
+
+                    if let currentCoordinate = model.currentCoordinate {
+                        Marker(
+                            model.markerText,
+                            image: model.direction == .rightToLeft ? "motorbikeRTL": "motorbikeLTR",
+                            coordinate: currentCoordinate
+                        )
                     }
                 }
             }
-            ToolbarItem {
-                NavigationLink {
-                    TrackedPoints(modelContext: modelContext, model: model)
+            .overlay(alignment: .bottomLeading) {
+                Button {
+                    if mapType == .standard {
+                        mapType = .hybrid
+                        mapStyle = .hybrid(elevation: .realistic)
+                    } else {
+                        mapType = .standard
+                        mapStyle = .standard(elevation: .realistic)
+                    }
                 } label: {
-                    Label("List", systemImage: "list.bullet.circle")
+                    Image(systemName: (mapType == .standard) ? "building.2": "map")
                 }
+                .padding(4)
+                .background(.thickMaterial)
+                .clipShape(RoundedRectangle(cornerRadius: 6))
+                .padding([.leading, .bottom], 6)
             }
+#if os(iOS)
+            .overlay(alignment: .topLeading) {
+                Menu {
+                    ForEach(model.routeDays, id: \.self) { date in
+                        Button(date.formatted(.dateTime.day().month().year())) {
+                            model.currentDay = date
+                            position = .automatic
+                        }
+                    }
+                } label: {
+                    Label("By Day", systemImage: "calendar")
+                }
+                .padding(4)
+                .background(.thickMaterial)
+                .clipShape(RoundedRectangle(cornerRadius: 6))
+                .padding([.leading, .top], 6)
+            }
+#endif
+            .mapStyle(mapStyle) // standard, hybrid or imagery
+            .safeAreaInset(edge: .bottom) {
+                HStack {
+                    Spacer()
+                    VStack {
+                        Text(model.infoText)
+                            .padding(.top, 4)
+                        Slider(value: $model.sliderValue)
+                            .padding([.leading, .trailing, .bottom], 8)
+                            .disabled(model.isCalculating)
+
+                    }
+                    Spacer()
+                }
+                .background(.thinMaterial)
+            }
+            .focusedSceneValue(\.activeViewModel, model)
+            .onAppear {
+                model.trackpoints = trackpoints
+            }
+            .onMapCameraChange { context in
+                model.recalculateRegion(for: context.region)
+            }
+            .mapControls {
+                MapUserLocationButton()
+                MapPitchToggle()
+                MapCompass()
+                MapScaleView()
+            }
+            .toolbar {
+#if os(iOS)
+                ToolbarItem {
+                    if locationObserver.isTracking {
+                        Button("Stop") {
+                            locationObserver.stopTrackingLocations()
+                        }
+                    } else {
+                        Button("Track") {
+                            locationObserver.startTrackingLocations(into: modelContext)
+                        }
+                    }
+                }
+                ToolbarItem {
+                    NavigationLink {
+                        TrackedPoints(modelContext: modelContext, model: model)
+                    } label: {
+                        Label("List", systemImage: "list.bullet.circle")
+                    }
+                }
+#endif
+            }
+#if os(macOS)
+//            TrackedPoints(modelContext: modelContext, model: model)
 #endif
         }
     }

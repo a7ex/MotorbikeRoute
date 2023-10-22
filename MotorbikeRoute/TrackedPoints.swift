@@ -10,23 +10,34 @@ import SwiftData
 
 struct TrackedPoints: View {
     let modelContext: ModelContext
-    let model: TrackedRouteModel
-    
+    @ObservedObject var model: TrackedRouteModel
+
     @State private var showImporter = false
     @State private var showAlert = false
     @State private var alertText = "An error occurred"
     
     var body: some View {
-            List {
-                ForEach(model.trackpoints) { item in
-                    NavigationLink {
-                        Text("Item at \(item.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))")
-                    } label: {
-                        Text(item.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))
-                    }
+        VStack {
+//            List {
+            ScrollViewReader { proxy in
+                List(model.currentTrackpoints) { item in
+                    //                ForEach(model.currentTrackpoints) { item in
+                    //                    NavigationLink {
+                    //                        Text("Item at \(item.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))")
+                    //                    } label: {
+                    Text(item.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))
+//                        .id(scrollPosition(of: item, in: model.currentTrackpoints))
+                    //                    }
+                    //                }
+                    //                .onDelete(perform: deleteItems)
                 }
-                .onDelete(perform: deleteItems)
+//                .onChange(of: model.currentTrackpoint) {
+//                    if let trackPoint = model.currentTrackpoint {
+//                        proxy.scrollTo(scrollPosition(of: trackPoint, in: model.currentTrackpoints))
+//                    }
+//                }
             }
+        }
             .toolbar {
 #if os(iOS)
                 ToolbarItem(placement: .navigationBarTrailing) {
@@ -62,6 +73,10 @@ struct TrackedPoints: View {
             })
     }
 
+    private func scrollPosition(of trackPoint: TrackPoint, in trackpoints: [TrackPoint]) -> Int {
+        return trackpoints.firstIndex(of: trackPoint) ?? 0
+    }
+
     private func clearAll() {
         for trackpoint in model.trackpoints {
             modelContext.delete(trackpoint)
@@ -69,7 +84,7 @@ struct TrackedPoints: View {
     }
     
     private func exportTrackpoints() {
-        var exportString = model.trackpoints.csvRepresentation
+        let exportString = model.trackpoints.csvRepresentation
 #if os(iOS)
         let avActivityViewController = UIActivityViewController(activityItems: [exportString], applicationActivities: nil)
         

@@ -1,0 +1,24 @@
+{
+  "configurations" : [
+    {
+      "id" : "5813D60E-8356-45E8-948B-9B8A6BEC1D47",
+      "name" : "Configuration 1",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+
+  },
+  "testTargets" : [
+    {
+      "target" : {
+        "containerPath" : "container:MotorbikeRoute.xcodeproj",
+        "identifier" : "FAC06D3D2A9B5749002B70F2",
+        "name" : "MotorbikeRouteUITests"
+      }
+    }
+  ],
+  "version" : 1
+}
