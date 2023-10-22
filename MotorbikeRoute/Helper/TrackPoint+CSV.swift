@@ -1,0 +1,64 @@
+//
+//  TrackPoint+CSV.swift
+//  MotorbikeRoute
+//
+//  Created by Alex da Franca on 07.10.23.
+//
+
+import Foundation
+
+extension Array where Element == TrackPoint {
+    var csvRepresentation: String {
+        var exportString = ""
+        for trackpoint in self {
+            exportString += "\(trackpoint.timestamp)\t\(trackpoint.latitude)\t\(trackpoint.longitude)\t\(trackpoint.altitude)\n"
+        }
+        return exportString
+    }
+    
+    init(csvFilePath filepath: URL) throws {
+        defer { filepath.stopAccessingSecurityScopedResource() }
+        if filepath.startAccessingSecurityScopedResource() {
+            do {
+                let text = try String(contentsOf: filepath)
+                let lines = text.components(separatedBy: "\n")
+                var points = [TrackPoint]()
+                self = lines.compactMap(Self.readRecordFrom)
+            } catch {
+                throw CSVParserError.readError(error)
+            }
+        } else {
+            throw CSVParserError.accessDenied
+        }
+    }
+    
+    private static let dateFmt: DateFormatter = {
+        let dateFormatter = DateFormatter()
+        dateFormatter.dateFormat = "yyyy-MM-dd HH:mm:ss ZZZZ"
+        return dateFormatter
+    }()
+    
+    private static func readRecordFrom(csvLine: String) -> TrackPoint? {
+        let fields = csvLine.components(separatedBy: "\t")
+        guard fields.count == 4 else { return nil }
+        guard let date = dateFmt.date(from: fields[0]) else { return nil }
+        guard let latitude = Double(fields[1]) else { return nil }
+        guard let longitude = Double(fields[2]) else { return nil }
+        guard let altitude = Double(fields[3]) else { return nil }
+        return TrackPoint(timestamp: date, latitude: latitude, longitude: longitude, altitude: altitude)
+    }
+}
+
+enum CSVParserError: LocalizedError {
+    case accessDenied
+    case readError(Error)
+    
+    var errorDescription: String {
+        switch self {
+        case .accessDenied:
+            return "Denied access"
+        case .readError(let error):
+            return "Error opening text file: \(error.localizedDescription)"
+        }
+    }
+}

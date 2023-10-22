@@ -48,7 +48,7 @@ class TrackedRouteModel: ObservableObject {
         }
     }
     
-    /// To segment the route to single days, we provide valide days
+    /// To segment the route to single days, we provide valid days
     @Published var routeDays = [Date]()
     
     /// Which day to show
@@ -62,7 +62,7 @@ class TrackedRouteModel: ObservableObject {
     /// The current marker on the map. It depends on the value of the slider
     @Published var direction = DirectionOnMap.rightToLeft
     
-    /// This method sahll be called, whenever the visible region on the map is updated
+    /// This method shall be called, whenever the visible region on the map is updated
     /// It will then filter the array of trackpoints to the visible trackPoints
     /// and calculate average speed, time, etc and update the infoText, which can be displayd at the bottom of the map.
     /// The calculation will be delayed, so that panning and scaling the map will not be interrupted by the costly calculations.

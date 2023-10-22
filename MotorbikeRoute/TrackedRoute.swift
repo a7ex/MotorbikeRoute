@@ -27,13 +27,14 @@ struct TrackedRoute: View {
     
     @State private var mapType = MapType.standard
     @State private var mapStyle = MapStyle.standard(elevation: .realistic)
+    @State private var position: MapCameraPosition = .automatic
     
     enum MapType {
         case standard, hybrid
     }
     
     var body: some View {
-        Map() {
+        Map(position: $position) {
             if model.coords.count > 4 {
                 MapPolyline(coordinates: model.coords)
                     .stroke(.blue, lineWidth: 6)
@@ -69,6 +70,7 @@ struct TrackedRoute: View {
                 ForEach(model.routeDays, id: \.self) { date in
                     Button(date.formatted(.dateTime.day().month().year())) {
                         model.currentDay = date
+                        position = .automatic
                     }
                 }
             } label: {

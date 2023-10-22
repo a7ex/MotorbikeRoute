@@ -69,10 +69,7 @@ struct TrackedPoints: View {
     }
     
     private func exportTrackpoints() {
-        var exportString = ""
-        for trackpoint in model.trackpoints {
-            exportString += "\(trackpoint.timestamp)\t\(trackpoint.latitude)\t\(trackpoint.longitude)\t\(trackpoint.altitude)\n"
-        }
+        var exportString = model.trackpoints.csvRepresentation
 #if os(iOS)
         let avActivityViewController = UIActivityViewController(activityItems: [exportString], applicationActivities: nil)
         
@@ -83,40 +80,15 @@ struct TrackedPoints: View {
     }
     
     private func importTrackpoints(from filepath: URL) {
-        
-        defer { filepath.stopAccessingSecurityScopedResource() }
-        if filepath.startAccessingSecurityScopedResource() {
-            do {
-                let text = try String(contentsOf: filepath)
-                let lines = text.components(separatedBy: "\n")
-                for line in lines {
-                    readRecordFrom(csvLine: line)
-                }
-            } catch {
-                alertText = "Error opening text file: \(error.localizedDescription)"
-                showAlert = true
+        do {
+            let points = try [TrackPoint](csvFilePath: filepath)
+            for point in points {
+                modelContext.insert(point)
             }
-        } else {
-            alertText = "Denied access"
+        } catch {
+            alertText = error.localizedDescription
             showAlert = true
         }
-    }
-    
-    private let dateFmt: DateFormatter = {
-        let dateFormatter = DateFormatter()
-        dateFormatter.dateFormat = "yyyy-MM-dd HH:mm:ss ZZZZ"
-        return dateFormatter
-    }()
-    
-    private func readRecordFrom(csvLine: String) {
-        let fields = csvLine.components(separatedBy: "\t")
-        guard fields.count == 4 else { return }
-        guard let date = dateFmt.date(from: fields[0]) else { return }
-        guard let latitude = Double(fields[1]) else { return }
-        guard let longitude = Double(fields[2]) else { return }
-        guard let altitude = Double(fields[3]) else { return }
-        let trackingPoint = TrackPoint(timestamp: date, latitude: latitude, longitude: longitude, altitude: altitude)
-        modelContext.insert(trackingPoint)
     }
 
     private func deleteItems(offsets: IndexSet) {
