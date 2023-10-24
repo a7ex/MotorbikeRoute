@@ -6,23 +6,147 @@
 //
 
 import Foundation
+import Combine
 import MapKit
+
+struct ProcessedTrackPoint: Identifiable, Equatable, Hashable {
+    let id = UUID().uuidString
+    let trackPoint: TrackPoint
+    let coord: CLLocationCoordinate2D
+    let distanceToPreviousPoint: Double
+    let speed: Int
+    let markerText: String
+    
+    func hash(into hasher: inout Hasher) {
+        id.hash(into: &hasher)
+    }
+    static func == (lhs: ProcessedTrackPoint, rhs: ProcessedTrackPoint) -> Bool {
+        return lhs.id == rhs.id
+    }
+}
+
+extension ProcessedTrackPoint {
+    init(trackPoint: TrackPoint, previous: TrackPoint?, next: TrackPoint?) {
+        self.trackPoint = trackPoint
+        coord = CLLocationCoordinate2D(latitude: trackPoint.latitude, longitude: trackPoint.longitude)
+        distanceToPreviousPoint = previous?.distance(to: trackPoint) ?? 0
+//        let speed = Int(Self.calculateSpeedFast(at: trackPoint, distance: distanceToPreviousPoint, previous: previous))
+        let speed = Int(Self.calculateSpeed(at: trackPoint, previous: previous, next: next))
+        let date = "\(trackPoint.timestamp.formatted(date: .omitted, time: .standard)) Uhr"
+        markerText = "\(date) Uhr\n\(speed) km/h\nHöhe: \(Int(trackPoint.altitude))"
+        self.speed = speed
+    }
+
+    static func processedTrackpoints(
+        from trackpoints: [TrackPoint],
+        progressPublisher: PassthroughSubject<(Int, Int), Never>? = nil
+    ) -> [ProcessedTrackPoint] {
+        let cnt = trackpoints.count
+        guard cnt > 1 else {
+            progressPublisher?.send(completion: .finished)
+            return [ProcessedTrackPoint]()
+        }
+        progressPublisher?.send((0, cnt))
+        var processed = [ProcessedTrackPoint(trackPoint: trackpoints[0], previous: nil, next: trackpoints[1])]
+        progressPublisher?.send((1, cnt))
+        for index in 1...(cnt - 2) {
+            processed.append(
+                ProcessedTrackPoint(
+                    trackPoint: trackpoints[index],
+                    previous: trackpoints[index - 1],
+                    next: trackpoints[index + 1]
+                )
+            )
+            progressPublisher?.send((index + 1, cnt))
+        }
+        processed.append(
+            ProcessedTrackPoint(trackPoint: trackpoints[cnt - 1], previous: trackpoints[cnt - 2], next: nil)
+        )
+        progressPublisher?.send((cnt, cnt))
+        progressPublisher?.send(completion: .finished)
+        return processed
+    }
+
+    private static func calculateSpeed(at trackPoint: TrackPoint, previous: TrackPoint?, next: TrackPoint?) -> Double {
+        let trackPoints: [TrackPoint]
+        if let previous = previous,
+           let next = next {
+            trackPoints = [previous, next]
+        } else if let previous = previous {
+            trackPoints = [previous, trackPoint]
+        } else if let next = next {
+            trackPoints = [trackPoint, next]
+        } else {
+            trackPoints = [trackPoint]
+        }
+        guard trackPoints.count > 1 else { return 0 }
+        guard let start = trackPoints.first,
+              let end = trackPoints.last else {
+            return 0
+        }
+        let distance = start.distance(to: end)
+        let interval = end.timestamp.timeIntervalSince(start.timestamp)
+        let speed = (distance / interval) * 3.6
+        if speed == .infinity || speed == .nan {
+            return 0
+        }
+        return speed
+    }
+
+    private static func calculateSpeedFast(at trackPoint: TrackPoint, distance: Double, previous: TrackPoint?) -> Double {
+        guard let previous = previous else {
+            return 0
+        }
+        let interval = trackPoint.timestamp.timeIntervalSince(previous.timestamp)
+        let speed = (distance / interval) * 3.6
+        if speed == .infinity || speed == .nan {
+            return 0
+        }
+        return speed
+    }
+}
 
 class TrackedRouteModel: ObservableObject {
     
     // MARK: - Public interface
     
     /// The "input" for this model: An array of earlier recorded trackPoints.
-    var trackpoints = [TrackPoint]() {
-        didSet {
-            trackpointsByDay = splitIntoDays()
-            filteredTrackPoints = trackpoints
+    func newRoute(with trackpoints: [TrackPoint]) {
+        infoText = FileConstants.processingRoute
+        isCalculating = true
+        DispatchQueue(label: "background", qos: .background).async {
+            let timer = FunctionTimer(withMessage: "Successfiully converted trackpoint")
+            let processedTrackPoints = ProcessedTrackPoint.processedTrackpoints(
+                from: trackpoints,
+                progressPublisher: self.importProgress
+            )
+            print("processedTrackpoints" + timer.elapsedTimeMessage(resetStartTime: true))
+            let trackpointsByDay = self.splitIntoDays()
+            print("splitIntoDays" + timer.elapsedTimeMessage(resetStartTime: true))
+            DispatchQueue.main.async {
+                self.processedTrackPoints = processedTrackPoints
+                self.trackpointsByDay = trackpointsByDay
+                self.filteredTrackPoints = self.processedTrackPoints
+                self.isCalculating = false
+            }
+            print(timer.elapsedTimeMessage(resetStartTime: true))
         }
+        importProgress
+            .throttle(for: 0.5, scheduler: DispatchQueue.main, latest: true)
+            .sink { [weak self] (current, total) in
+                self?.infoText = "Importing \(current) from \(total)"
+            }
+            .store(in: &cancelables)
     }
-    
-    private var filteredTrackPoints = [TrackPoint]() {
+
+    var processedTrackPoints = [ProcessedTrackPoint]()
+
+    private var cancelables = Set([AnyCancellable]())
+    private let importProgress = PassthroughSubject<(Int, Int), Never>()
+
+    private var filteredTrackPoints = [ProcessedTrackPoint]() {
         didSet {
-            coords = createCoordinateList()
+            coords = filteredTrackPoints.map { $0.coord }
         }
     }
     
@@ -61,7 +185,7 @@ class TrackedRouteModel: ObservableObject {
     
     /// The current marker on the map. It depends on the value of the slider
     @Published var direction = DirectionOnMap.rightToLeft
-    
+
     /// This method shall be called, whenever the visible region on the map is updated
     /// It will then filter the array of trackpoints to the visible trackPoints
     /// and calculate average speed, time, etc and update the infoText, which can be displayd at the bottom of the map.
@@ -84,51 +208,52 @@ class TrackedRouteModel: ObservableObject {
     private enum FileConstants {
         static let busy = "Calculating…\n"
         static let noRoute = "Bring a route to view on the map!\n"
+        static let processingRoute = "Processing route…\n"
     }
     
     // The subset of trackpoints, which depend on the currently visible region of the map
-    @Published var currentTrackpoints = [TrackPoint]()
-    
+    @Published var currentTrackpoints = [ProcessedTrackPoint]()
+
     // The subset of trackpoints, which depend on the currently visible region of the map
-    private var trackpointsByDay = [Date: [TrackPoint]]() {
+    private var trackpointsByDay = [Date: [ProcessedTrackPoint]]() {
         didSet {
             routeDays = Array(trackpointsByDay.keys).sorted()
         }
     }
     
     // The current trackPoint, where the marker will be shown on the map
-    @Published var currentTrackpoint: TrackPoint? {
+    @Published var currentTrackpoint: ProcessedTrackPoint? {
         didSet {
             guard let currentTrackpoint else {
                 currentCoordinate = nil
                 return
             }
-            currentCoordinate = CLLocationCoordinate2D(latitude: currentTrackpoint.latitude, longitude: currentTrackpoint.longitude)
+            currentCoordinate = currentTrackpoint.coord
         }
     }
     
     // A timer to delay the calculation of the track in the currently visible region on the map
     private var timer: Timer?
     
-    private func createCoordinateList() -> [CLLocationCoordinate2D] {
-        return filteredTrackPoints
-            .map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude)}
-    }
+//    private func createCoordinateList() -> [CLLocationCoordinate2D] {
+//        return filteredTrackPoints
+//            .map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude)}
+//    }
     
-    private func filterTracksPoints(by day: Date) -> [TrackPoint] {
-        guard let filtered = trackpointsByDay[day] else { return [TrackPoint]() }
+    private func filterTracksPoints(by day: Date) -> [ProcessedTrackPoint] {
+        guard let filtered = trackpointsByDay[day] else { return [ProcessedTrackPoint]() }
         return filtered
     }
     
-    private func splitIntoDays() -> [Date: [TrackPoint]] {
+    private func splitIntoDays() -> [Date: [ProcessedTrackPoint]] {
         let timer = FunctionTimer()
-        var dayList = [Date: [TrackPoint]]()
+        var dayList = [Date: [ProcessedTrackPoint]]()
         var days = Set<Date>()
-        for trackpoint in trackpoints {
-            days.insert(trackpoint.dayDate)
+        for processedTrackPoint in processedTrackPoints {
+            days.insert(processedTrackPoint.trackPoint.dayDate)
         }
         for day in days {
-            dayList[day] = trackpoints.filter { $0.dayDate == day }
+            dayList[day] = processedTrackPoints.filter { $0.trackPoint.dayDate == day }
         }
         print(timer.elapsedTimeMessage(resetStartTime: true))
         return dayList
@@ -145,22 +270,22 @@ class TrackedRouteModel: ObservableObject {
         let minY = long - longDelta
         let maxY = long + longDelta
         
-        currentTrackpoints = filteredTrackPoints.filter { trackPoint in
-            return trackPoint.latitude > minX &&
-            trackPoint.latitude < maxX &&
-            trackPoint.longitude > minY &&
-            trackPoint.longitude < maxY
+        currentTrackpoints = filteredTrackPoints.filter { processedTrackPoint in
+            return processedTrackPoint.trackPoint.latitude > minX &&
+            processedTrackPoint.trackPoint.latitude < maxX &&
+            processedTrackPoint.trackPoint.longitude > minY &&
+            processedTrackPoint.trackPoint.longitude < maxY
         }
         
-        guard let start = currentTrackpoints.first,
-              let end = currentTrackpoints.last else {
+        guard let start = currentTrackpoints.first?.trackPoint,
+              let end = currentTrackpoints.last?.trackPoint else {
             infoText = FileConstants.noRoute
             isCalculating = true
             return
         }
         
         direction = (start.longitude - end.longitude) > 0 ? .rightToLeft: .leftToRight
-        
+
         calculateSpeedAndUpdateInfoText()
         
         guard let currentTrackpoint else {
@@ -168,12 +293,12 @@ class TrackedRouteModel: ObservableObject {
             sliderValue = direction == .leftToRight ? 1: 0
             return
         }
-        if currentTrackpoint.timestamp < start.timestamp {
+        if currentTrackpoint.trackPoint.timestamp < start.timestamp {
             sliderValue = direction == .leftToRight ? 1: 0
-        } else if currentTrackpoint.timestamp > end.timestamp {
+        } else if currentTrackpoint.trackPoint.timestamp > end.timestamp {
             sliderValue = direction == .leftToRight ? 0: 1
         } else {
-            let soFar = currentTrackpoint.timestamp.timeIntervalSince(start.timestamp)
+            let soFar = currentTrackpoint.trackPoint.timestamp.timeIntervalSince(start.timestamp)
             let span = end.timestamp.timeIntervalSince(start.timestamp)
             let ratio = soFar / span
             sliderValue = direction == .leftToRight ? ratio: 1 - ratio
@@ -181,8 +306,8 @@ class TrackedRouteModel: ObservableObject {
     }
     
     private func calculateSpeedAndUpdateInfoText() {
-        guard let startPoint = currentTrackpoints.first,
-              let endPoint = currentTrackpoints.last else {
+        guard let startPoint = currentTrackpoints.first?.trackPoint,
+              let endPoint = currentTrackpoints.last?.trackPoint else {
             infoText = FileConstants.noRoute
             isCalculating = true
             return
@@ -200,11 +325,9 @@ class TrackedRouteModel: ObservableObject {
         guard currentTrackpoints.count > 1 else {
             return 0
         }
-        var distance = 0.0
-        for index in 1..<currentTrackpoints.count {
-            distance += currentTrackpoints[index - 1].distance(to: currentTrackpoints[index])
+        return currentTrackpoints.reduce(0.0) { partialResult, processedTrackPoint in
+            return partialResult + processedTrackPoint.distanceToPreviousPoint
         }
-        return distance
     }
     
     private func calculateCurrentCoordinate() {
@@ -212,24 +335,9 @@ class TrackedRouteModel: ObservableObject {
         let cnt = currentTrackpoints.count
         let currentNum = Int(Double(cnt) * currentSilderValue)
         let index = max(0, min(currentNum, cnt - 1))
-        let trackPoint = currentTrackpoints[index]
-        currentTrackpoint = trackPoint
-        
-        let before = max(0, index - 1)
-        let after = min(index + 1, cnt - 1)
-        let speed = calculateSpeed(at: currentTrackpoints[before...after])
-        markerText = "\(trackPoint.timestamp.formatted(date: .omitted, time: .standard)) Uhr\n\(Int(speed)) km/h\nHöhe: \(Int(trackPoint.altitude))"
-    }
-    
-    private func calculateSpeed(at trackPoints: ArraySlice<TrackPoint>) -> Double {
-        guard trackPoints.count > 1 else { return 0 }
-        guard let start = trackPoints.first,
-              let end = trackPoints.last else {
-            return 0
-        }
-        let distance = start.distance(to: end)
-        let interval = end.timestamp.timeIntervalSince(start.timestamp)
-        return (distance / interval) * 3.6
+        let processedTrackPoint = currentTrackpoints[index]
+        currentTrackpoint = processedTrackPoint
+        markerText = processedTrackPoint.markerText
     }
     
     private func updateInfoText(from fromDate: Date, to toDate: Date, distance: Double, speed: Double) {

@@ -7,10 +7,11 @@
 
 import Foundation
 
-extension Array where Element == TrackPoint {
+extension Array where Element == ProcessedTrackPoint {
     var csvRepresentation: String {
         var exportString = ""
-        for trackpoint in self {
+        for processedTrackpoint in self {
+            let trackpoint = processedTrackpoint.trackPoint
             exportString += "\(trackpoint.timestamp)\t\(trackpoint.latitude)\t\(trackpoint.longitude)\t\(trackpoint.altitude)\n"
         }
         return exportString
@@ -32,7 +33,8 @@ extension Array where Element == TrackPoint {
 
     init(csvString data: String) {
         let lines = data.components(separatedBy: "\n")
-        self = lines.compactMap(Self.readRecordFrom)
+        let trackpoints = lines.compactMap(Self.readRecordFrom)
+        self = ProcessedTrackPoint.processedTrackpoints(from: trackpoints)
     }
 
     private static let dateFmt: DateFormatter = {

@@ -105,7 +105,9 @@ struct TrackedRoute: View {
             }
             .focusedSceneValue(\.activeViewModel, model)
             .onAppear {
-                model.trackpoints = trackpoints
+                if model.processedTrackPoints.count != trackpoints.count {
+                    model.newRoute(with: trackpoints)
+                }
             }
             .onMapCameraChange { context in
                 model.recalculateRegion(for: context.region)
@@ -139,7 +141,7 @@ struct TrackedRoute: View {
 #endif
             }
 #if os(macOS)
-//            TrackedPoints(modelContext: modelContext, model: model)
+            TrackedPoints(modelContext: modelContext, model: model)
 #endif
         }
     }

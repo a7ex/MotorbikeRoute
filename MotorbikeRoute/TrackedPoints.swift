@@ -18,24 +18,26 @@ struct TrackedPoints: View {
     
     var body: some View {
         VStack {
-//            List {
+            Text("Trackpoints: \(model.currentTrackpoints.count)")
+            if let firstTimestamp = model.currentTrackpoints.first?.trackPoint.timestamp {
+                Text("Start: \(firstTimestamp.formatted(date: .abbreviated, time: .standard))")
+                    .font(.caption)
+            }
+            if let lastTimestamp = model.currentTrackpoints.last?.trackPoint.timestamp {
+                Text("End: \(lastTimestamp.formatted(date: .abbreviated, time: .standard))")
+                    .font(.caption)
+            }
             ScrollViewReader { proxy in
-                List(model.currentTrackpoints) { item in
-                    //                ForEach(model.currentTrackpoints) { item in
-                    //                    NavigationLink {
-                    //                        Text("Item at \(item.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))")
-                    //                    } label: {
-                    Text(item.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))
-//                        .id(scrollPosition(of: item, in: model.currentTrackpoints))
-                    //                    }
-                    //                }
+                List(model.currentTrackpoints, id: \.self, selection: $model.currentTrackpoint) { item in
+                    Text("\(item.trackPoint.timestamp.formatted(date: .omitted, time: .standard)) \(item.speed) km/h")
+                        .id(item.id)
                     //                .onDelete(perform: deleteItems)
                 }
-//                .onChange(of: model.currentTrackpoint) {
-//                    if let trackPoint = model.currentTrackpoint {
-//                        proxy.scrollTo(scrollPosition(of: trackPoint, in: model.currentTrackpoints))
-//                    }
-//                }
+                .onChange(of: model.currentTrackpoint) {
+                    if let trackPoint = model.currentTrackpoint {
+                        proxy.scrollTo(trackPoint.id)
+                    }
+                }
             }
         }
             .toolbar {
@@ -73,18 +75,18 @@ struct TrackedPoints: View {
             })
     }
 
-    private func scrollPosition(of trackPoint: TrackPoint, in trackpoints: [TrackPoint]) -> Int {
+    private func scrollPosition(of trackPoint: ProcessedTrackPoint, in trackpoints: [ProcessedTrackPoint]) -> Int {
         return trackpoints.firstIndex(of: trackPoint) ?? 0
     }
 
     private func clearAll() {
-        for trackpoint in model.trackpoints {
-            modelContext.delete(trackpoint)
+        for trackpoint in model.processedTrackPoints {
+            modelContext.delete(trackpoint.trackPoint)
         }
     }
     
     private func exportTrackpoints() {
-        let exportString = model.trackpoints.csvRepresentation
+        let exportString = model.processedTrackPoints.csvRepresentation
 #if os(iOS)
         let avActivityViewController = UIActivityViewController(activityItems: [exportString], applicationActivities: nil)
         
@@ -95,22 +97,24 @@ struct TrackedPoints: View {
     }
     
     private func importTrackpoints(from filepath: URL) {
-        do {
-            let points = try [TrackPoint](csvFilePath: filepath)
-            for point in points {
-                modelContext.insert(point)
+        DispatchQueue(label: "background", qos: .background).async {
+            do {
+                let points = try [ProcessedTrackPoint](csvFilePath: filepath)
+                for point in points {
+                    self.modelContext.insert(point.trackPoint)
+                }
+            } catch {
+                self.alertText = error.localizedDescription
+                self.showAlert = true
             }
-        } catch {
-            alertText = error.localizedDescription
-            showAlert = true
         }
     }
 
     private func deleteItems(offsets: IndexSet) {
         withAnimation {
-            for index in offsets {
-                modelContext.delete(model.trackpoints[index])
-            }
+//            for index in offsets {
+//                modelContext.delete(model.trackpoints[index])
+//            }
         }
     }
 }
