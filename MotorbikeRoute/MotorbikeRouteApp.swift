@@ -13,7 +13,8 @@ import UniformTypeIdentifiers
 struct MotorbikeRouteApp: App {
     var body: some Scene {
         DocumentGroup(editing: .itemDocument, migrationPlan: MotorbikeRouteMigrationPlan.self) {
-            TrackedRoute()
+             TrackedRoute()
+//            TestSplitView()
         }
         .commands {
             MenuCommands()
@@ -58,5 +59,6 @@ struct MotorbikeRouteVersionedSchema: VersionedSchema {
 
     static var models: [any PersistentModel.Type] = [
         TrackPoint.self,
+        Track.self
     ]
 }

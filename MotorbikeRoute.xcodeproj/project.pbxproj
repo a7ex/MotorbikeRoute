@@ -15,6 +15,8 @@
 		FA62B3122A9F7ED1005E74EE /* TrackedPoints.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA62B3112A9F7ED1005E74EE /* TrackedPoints.swift */; };
 		FA664BF92AE52249009A707C /* MenuCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA664BF82AE52249009A707C /* MenuCommands.swift */; };
 		FA858BAD2AB9E12500293596 /* FunctionTimer.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA858BAC2AB9E12500293596 /* FunctionTimer.swift */; };
+		FA89836D2AEC4A54003BA8D2 /* TestSplitView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA89836C2AEC4A54003BA8D2 /* TestSplitView.swift */; };
+		FA89836F2AEC5442003BA8D2 /* Track.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA89836E2AEC5442003BA8D2 /* Track.swift */; };
 		FABFAADB2A9E44EE00556D25 /* TrackedRouteModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = FABFAADA2A9E44EE00556D25 /* TrackedRouteModel.swift */; };
 		FABFAADD2A9E818200556D25 /* PlaygroundView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FABFAADC2A9E818200556D25 /* PlaygroundView.swift */; };
 		FAC06D242A9B5747002B70F2 /* MotorbikeRouteApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAC06D232A9B5747002B70F2 /* MotorbikeRouteApp.swift */; };
@@ -55,9 +57,11 @@
 		FA28D0702A9B6FBA006A8AB3 /* TrackedRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackedRoute.swift; sourceTree = "<group>"; };
 		FA62B3112A9F7ED1005E74EE /* TrackedPoints.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackedPoints.swift; sourceTree = "<group>"; };
 		FA664BF62AE4FB66009A707C /* UnitTests.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = UnitTests.xctestplan; sourceTree = SOURCE_ROOT; };
-		FA664BF72AE4FC27009A707C /* UITests.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = file; path = UITests.xctestplan; sourceTree = SOURCE_ROOT; };
+		FA664BF72AE4FC27009A707C /* UITests.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = UITests.xctestplan; sourceTree = SOURCE_ROOT; };
 		FA664BF82AE52249009A707C /* MenuCommands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuCommands.swift; sourceTree = "<group>"; };
 		FA858BAC2AB9E12500293596 /* FunctionTimer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FunctionTimer.swift; sourceTree = "<group>"; };
+		FA89836C2AEC4A54003BA8D2 /* TestSplitView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestSplitView.swift; sourceTree = "<group>"; };
+		FA89836E2AEC5442003BA8D2 /* Track.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Track.swift; sourceTree = "<group>"; };
 		FABFAADA2A9E44EE00556D25 /* TrackedRouteModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackedRouteModel.swift; sourceTree = "<group>"; };
 		FABFAADC2A9E818200556D25 /* PlaygroundView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaygroundView.swift; sourceTree = "<group>"; };
 		FAC06D202A9B5747002B70F2 /* MotorbikeRoute.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MotorbikeRoute.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -131,6 +135,7 @@
 				FA62B3112A9F7ED1005E74EE /* TrackedPoints.swift */,
 				FABFAADA2A9E44EE00556D25 /* TrackedRouteModel.swift */,
 				FAC06D272A9B5747002B70F2 /* TrackPoint.swift */,
+				FA89836E2AEC5442003BA8D2 /* Track.swift */,
 				FADD357A2AD1659000169E1B /* LocationTracking */,
 				FADD357B2AD165E900169E1B /* Helper */,
 				FADD35792AD1653F00169E1B /* NotInUse */,
@@ -138,6 +143,7 @@
 				FAC06D2B2A9B5749002B70F2 /* Info.plist */,
 				FAC06D2D2A9B5749002B70F2 /* Preview Content */,
 				FABFAADC2A9E818200556D25 /* PlaygroundView.swift */,
+				FA89836C2AEC4A54003BA8D2 /* TestSplitView.swift */,
 			);
 			path = MotorbikeRoute;
 			sourceTree = "<group>";
@@ -336,10 +342,12 @@
 				FA28D06B2A9B6F99006A8AB3 /* TrackingPointsView.swift in Sources */,
 				FA28D0712A9B6FBA006A8AB3 /* TrackedRoute.swift in Sources */,
 				FA28D0692A9B6F94006A8AB3 /* MainView.swift in Sources */,
+				FA89836D2AEC4A54003BA8D2 /* TestSplitView.swift in Sources */,
 				FA664BF92AE52249009A707C /* MenuCommands.swift in Sources */,
 				FADD35812AD1689200169E1B /* TrackPoint+CSV.swift in Sources */,
 				FA62B3122A9F7ED1005E74EE /* TrackedPoints.swift in Sources */,
 				FAC06D282A9B5747002B70F2 /* TrackPoint.swift in Sources */,
+				FA89836F2AEC5442003BA8D2 /* Track.swift in Sources */,
 				FA28D06F2A9B6FAF006A8AB3 /* LocationObserver.swift in Sources */,
 				FAC06D242A9B5747002B70F2 /* MotorbikeRouteApp.swift in Sources */,
 				FA28D06D2A9B6FAA006A8AB3 /* LocationTracker.swift in Sources */,

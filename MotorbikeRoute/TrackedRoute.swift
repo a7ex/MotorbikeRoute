@@ -18,26 +18,48 @@ struct TrackedRoute: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: [SortDescriptor(\TrackPoint.timestamp)])
     private var trackpoints: [TrackPoint]
-    
+
+    @Query(sort: [SortDescriptor(\Track.begin)])
+    private var tracks: [Track]
+
 #if os(iOS)
     @StateObject private var locationObserver = LocationObserver()
 #endif
-    
+
     @StateObject private var model = TrackedRouteModel()
 
     @State private var mapType = MapType.standard
     @State private var mapStyle = MapStyle.standard(elevation: .realistic)
     @State private var position: MapCameraPosition = .automatic
-    
+
+    @State private var preferredColumn = NavigationSplitViewColumn.content
+
+    @State private var daySelection: Date?
+
     enum MapType {
         case standard, hybrid
     }
-    
+
     var body: some View {
-        NavigationView {
-#if os(macOS)
-            Text("Left side")
-#endif
+        NavigationSplitView() {
+//#if os(macOS)
+//                List {
+//                    Text((model.routeDays.first ?? Date()).formatted(.dateTime.day().month().year()))
+//                }
+
+//            Text(model.infoText)
+
+            List {
+                ForEach(model.routeDays, id: \.self) { date in
+                    Button(date.formatted(.dateTime.day().month().year())) {
+                        model.currentDay = date
+                        position = .automatic
+                    }
+                }
+            }
+//#endif
+        } content: {
+            //            HSplitView {
             Map(position: $position) {
                 if model.coords.count > 4 {
                     MapPolyline(coordinates: model.coords)
@@ -105,8 +127,13 @@ struct TrackedRoute: View {
             }
             .focusedSceneValue(\.activeViewModel, model)
             .onAppear {
-                if model.processedTrackPoints.count != trackpoints.count {
-                    model.newRoute(with: trackpoints)
+                if model.numberOfTrackPoints != trackpoints.count {
+                    Task {
+                        let newTracks = await model.newRoute(with: trackpoints, tracks: tracks)
+                        for track in newTracks {
+                            modelContext.insert(track)
+                        }
+                    }
                 }
             }
             .onMapCameraChange { context in
@@ -131,18 +158,23 @@ struct TrackedRoute: View {
                         }
                     }
                 }
-                ToolbarItem {
-                    NavigationLink {
-                        TrackedPoints(modelContext: modelContext, model: model)
-                    } label: {
-                        Label("List", systemImage: "list.bullet.circle")
-                    }
-                }
+//                ToolbarItem {
+//                    NavigationLink {
+//                        TrackedPoints(modelContext: modelContext, model: model)
+//                    } label: {
+//                        Label("List", systemImage: "list.bullet.circle")
+//                    }
+//                }
 #endif
             }
-#if os(macOS)
+        } detail: {
+            //            .layoutPriority(1)
+//#if os(macOS)
             TrackedPoints(modelContext: modelContext, model: model)
-#endif
+            //                .frame(maxWidth:300)
+//#endif
         }
+
+        //            }
     }
 }

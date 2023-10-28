@@ -80,26 +80,27 @@ struct TrackedPoints: View {
     }
 
     private func clearAll() {
-        for trackpoint in model.processedTrackPoints {
-            modelContext.delete(trackpoint.trackPoint)
-        }
+//        for trackpoint in model.processedTrackPoints {
+//            modelContext.delete(trackpoint.trackPoint)
+//        }
     }
     
     private func exportTrackpoints() {
-        let exportString = model.processedTrackPoints.csvRepresentation
+//        let exportString = model.processedTrackPoints.csvRepresentation
 #if os(iOS)
-        let avActivityViewController = UIActivityViewController(activityItems: [exportString], applicationActivities: nil)
-        
-        if let scene = UIApplication.shared.connectedScenes.first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene {
-            scene.keyWindow?.rootViewController?.present(avActivityViewController, animated: true)
-        }
+//        let avActivityViewController = UIActivityViewController(activityItems: [exportString], applicationActivities: nil)
+//        
+//        if let scene = UIApplication.shared.connectedScenes.first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene {
+//            scene.keyWindow?.rootViewController?.present(avActivityViewController, animated: true)
+//        }
 #endif
     }
     
     private func importTrackpoints(from filepath: URL) {
-        DispatchQueue(label: "background", qos: .background).async {
+//        DispatchQueue(label: "background", qos: .background).async {
+        Task {
             do {
-                let points = try [ProcessedTrackPoint](csvFilePath: filepath)
+                let points = try await [ProcessedTrackPoint](csvFilePath: filepath)
                 for point in points {
                     self.modelContext.insert(point.trackPoint)
                 }

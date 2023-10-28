@@ -17,12 +17,12 @@ extension Array where Element == ProcessedTrackPoint {
         return exportString
     }
     
-    init(csvFilePath filepath: URL) throws {
+    init(csvFilePath filepath: URL) async throws {
         defer { filepath.stopAccessingSecurityScopedResource() }
         if filepath.startAccessingSecurityScopedResource() {
             do {
                 let text = try String(contentsOf: filepath)
-                self.init(csvString: text)
+                await self.init(csvString: text)
             } catch {
                 throw CSVParserError.readError(error)
             }
@@ -31,10 +31,21 @@ extension Array where Element == ProcessedTrackPoint {
         }
     }
 
-    init(csvString data: String) {
+    init(csvString data: String) async {
         let lines = data.components(separatedBy: "\n")
         let trackpoints = lines.compactMap(Self.readRecordFrom)
-        self = ProcessedTrackPoint.processedTrackpoints(from: trackpoints)
+        let (points, _) = await ProcessedTrackPoint.processedTrackpoints(from: trackpoints, in: [Track]())
+
+        let sortedDates = points.keys.sorted()
+        var allTPs = [ProcessedTrackPoint]()
+        for date in sortedDates {
+            allTPs.append(contentsOf: points[date]!)
+        }
+        self = allTPs
+
+//        self = points.reduce([ProcessedTrackPoint](), { partialResult, track in
+//            return partialResult + track.value
+//        })
     }
 
     private static let dateFmt: DateFormatter = {

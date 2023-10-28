@@ -25,6 +25,17 @@ struct ProcessedTrackPoint: Identifiable, Equatable, Hashable {
     }
 }
 
+extension Date {
+    var atMidnight: Date {
+        var comps = Calendar.current.dateComponents([.year, .month, .day], from: self)
+        comps.day = (comps.day ?? 0) + 1
+        comps.hour = 0
+        comps.minute = 0
+        comps.second = 0
+        return Calendar.current.date(from: comps) ?? self.addingTimeInterval(10)
+    }
+}
+
 extension ProcessedTrackPoint {
     init(trackPoint: TrackPoint, previous: TrackPoint?, next: TrackPoint?) {
         self.trackPoint = trackPoint
@@ -37,34 +48,90 @@ extension ProcessedTrackPoint {
         self.speed = speed
     }
 
+    // IMPORTANT: It is assumed, that trackpoints come in sorted by date
+    //            sort them as a first step is if course possible but time consuming
+    //            The caller shall care for that!
     static func processedTrackpoints(
         from trackpoints: [TrackPoint],
+        in tracks: [Track],
         progressPublisher: PassthroughSubject<(Int, Int), Never>? = nil
-    ) -> [ProcessedTrackPoint] {
+    ) async -> ([Date: [ProcessedTrackPoint]], [Track]) {
         let cnt = trackpoints.count
+        var processedData = [Date: [ProcessedTrackPoint]]()
         guard cnt > 1 else {
             progressPublisher?.send(completion: .finished)
-            return [ProcessedTrackPoint]()
+            return (processedData, [Track]())
         }
         progressPublisher?.send((0, cnt))
-        var processed = [ProcessedTrackPoint(trackPoint: trackpoints[0], previous: nil, next: trackpoints[1])]
+
+        var sortedTracks = tracks.sorted { track1, track2 in
+            return track1.begin < track2.begin
+        }
+        var processed = [ProcessedTrackPoint]()
+        let first = ProcessedTrackPoint(trackPoint: trackpoints[0], previous: nil, next: trackpoints[1])
+
+        var currentTrackIndex = 0
+        if sortedTracks.count < 1 {
+            sortedTracks.append(Track(begin: first.trackPoint.timestamp))
+            sortedTracks.append(Track(begin: first.trackPoint.timestamp.atMidnight))
+            currentTrackIndex = 1
+        } else if first.trackPoint.timestamp < sortedTracks[0].begin {
+            sortedTracks.insert(Track(begin: first.trackPoint.timestamp), at: 0)
+            currentTrackIndex = 1
+        } else {
+            while first.trackPoint.timestamp >= sortedTracks[currentTrackIndex].begin {
+                if currentTrackIndex > 0 {
+                    processedData[sortedTracks[currentTrackIndex - 1].begin] = processed
+                    processed = [ProcessedTrackPoint]()
+                }
+                currentTrackIndex = currentTrackIndex + 1
+                if currentTrackIndex == sortedTracks.count {
+                    sortedTracks.append(Track(begin: first.trackPoint.timestamp.atMidnight))
+                    break
+                }
+            }
+        }
+        processed.append(first)
         progressPublisher?.send((1, cnt))
+
         for index in 1...(cnt - 2) {
-            processed.append(
-                ProcessedTrackPoint(
-                    trackPoint: trackpoints[index],
-                    previous: trackpoints[index - 1],
-                    next: trackpoints[index + 1]
-                )
+            let tp = ProcessedTrackPoint(
+                trackPoint: trackpoints[index],
+                previous: trackpoints[index - 1],
+                next: trackpoints[index + 1]
             )
+            while tp.trackPoint.timestamp > sortedTracks[currentTrackIndex].begin {
+                processedData[sortedTracks[currentTrackIndex - 1].begin] = processed
+                processed = [ProcessedTrackPoint]()
+                currentTrackIndex = currentTrackIndex + 1
+                if currentTrackIndex == sortedTracks.count {
+                    sortedTracks.append(Track(begin: tp.trackPoint.timestamp.atMidnight))
+                    break
+                }
+            }
+            processed.append(tp)
             progressPublisher?.send((index + 1, cnt))
         }
-        processed.append(
-            ProcessedTrackPoint(trackPoint: trackpoints[cnt - 1], previous: trackpoints[cnt - 2], next: nil)
-        )
+
+        let last = ProcessedTrackPoint(trackPoint: trackpoints[cnt - 1], previous: trackpoints[cnt - 2], next: nil)
+
+        while last.trackPoint.timestamp > sortedTracks[currentTrackIndex].begin {
+            processedData[sortedTracks[currentTrackIndex - 1].begin] = processed
+            processed = [ProcessedTrackPoint]()
+            currentTrackIndex = currentTrackIndex + 1
+            if currentTrackIndex == sortedTracks.count {
+                sortedTracks.append(Track(begin: last.trackPoint.timestamp.atMidnight))
+                break
+            }
+        }
+        processed.append(last)
+        processedData[sortedTracks[currentTrackIndex - 1].begin] = processed
+        sortedTracks.removeLast()
+
         progressPublisher?.send((cnt, cnt))
         progressPublisher?.send(completion: .finished)
-        return processed
+
+        return (processedData, sortedTracks)
     }
 
     private static func calculateSpeed(at trackPoint: TrackPoint, previous: TrackPoint?, next: TrackPoint?) -> Double {
@@ -107,39 +174,56 @@ extension ProcessedTrackPoint {
 }
 
 class TrackedRouteModel: ObservableObject {
-    
+
     // MARK: - Public interface
-    
+
     /// The "input" for this model: An array of earlier recorded trackPoints.
-    func newRoute(with trackpoints: [TrackPoint]) {
-        infoText = FileConstants.processingRoute
-        isCalculating = true
-        DispatchQueue(label: "background", qos: .background).async {
-            let timer = FunctionTimer(withMessage: "Successfiully converted trackpoint")
-            let processedTrackPoints = ProcessedTrackPoint.processedTrackpoints(
-                from: trackpoints,
-                progressPublisher: self.importProgress
-            )
-            print("processedTrackpoints" + timer.elapsedTimeMessage(resetStartTime: true))
-            let trackpointsByDay = self.splitIntoDays()
-            print("splitIntoDays" + timer.elapsedTimeMessage(resetStartTime: true))
-            DispatchQueue.main.async {
-                self.processedTrackPoints = processedTrackPoints
-                self.trackpointsByDay = trackpointsByDay
-                self.filteredTrackPoints = self.processedTrackPoints
-                self.isCalculating = false
-            }
-            print(timer.elapsedTimeMessage(resetStartTime: true))
+    func newRoute(with trackpoints: [TrackPoint], tracks: [Track]) async -> [Track] {
+        DispatchQueue.main.async {
+            self.infoText = FileConstants.processingRoute
+            self.isCalculating = true
         }
+
         importProgress
             .throttle(for: 0.5, scheduler: DispatchQueue.main, latest: true)
             .sink { [weak self] (current, total) in
                 self?.infoText = "Importing \(current) from \(total)"
             }
             .store(in: &cancelables)
+
+        let timer = FunctionTimer(withMessage: "")
+        let (trackpointsByTrack, tracks) = await ProcessedTrackPoint.processedTrackpoints(
+            from: trackpoints,
+            in: tracks,
+            progressPublisher: importProgress
+        )
+        print("processedTrackpoints " + timer.elapsedTimeMessage(resetStartTime: true))
+
+        DispatchQueue.main.async {
+            self.trackpointsByTrack = trackpointsByTrack
+            print("assigned " + timer.elapsedTimeMessage(resetStartTime: true))
+            self.showAllTracks()
+            print("assigned 2 " + timer.elapsedTimeMessage(resetStartTime: true))
+            self.isCalculating = false
+        }
+
+        print("nach dem thread wechsel " + timer.elapsedTimeMessage(resetStartTime: true))
+
+        return tracks
     }
 
-    var processedTrackPoints = [ProcessedTrackPoint]()
+    func showAllTracks() {
+        filteredTrackPoints = allTrackPoints
+    }
+
+    var allTrackPoints: [ProcessedTrackPoint] {
+        let sortedDates = trackpointsByTrack.keys.sorted()
+        var allTPs = [ProcessedTrackPoint]()
+        for date in sortedDates {
+            allTPs.append(contentsOf: trackpointsByTrack[date]!)
+        }
+        return allTPs
+    }
 
     private var cancelables = Set([AnyCancellable]())
     private let importProgress = PassthroughSubject<(Int, Int), Never>()
@@ -202,7 +286,13 @@ class TrackedRouteModel: ObservableObject {
             self?.calculateVisibleTrack(for: visibleRegion)
         }
     }
-    
+
+    var numberOfTrackPoints: Int {
+        return trackpointsByTrack.reduce(0) { partialResult, track in
+            return partialResult + track.value.count
+        }
+    }
+
     // MARK: - Private interface
     
     private enum FileConstants {
@@ -214,10 +304,9 @@ class TrackedRouteModel: ObservableObject {
     // The subset of trackpoints, which depend on the currently visible region of the map
     @Published var currentTrackpoints = [ProcessedTrackPoint]()
 
-    // The subset of trackpoints, which depend on the currently visible region of the map
-    private var trackpointsByDay = [Date: [ProcessedTrackPoint]]() {
+    private var trackpointsByTrack = [Date: [ProcessedTrackPoint]]() {
         didSet {
-            routeDays = Array(trackpointsByDay.keys).sorted()
+            routeDays = Array(trackpointsByTrack.keys).sorted()
         }
     }
     
@@ -241,23 +330,23 @@ class TrackedRouteModel: ObservableObject {
 //    }
     
     private func filterTracksPoints(by day: Date) -> [ProcessedTrackPoint] {
-        guard let filtered = trackpointsByDay[day] else { return [ProcessedTrackPoint]() }
+        guard let filtered = trackpointsByTrack[day] else { return [ProcessedTrackPoint]() }
         return filtered
     }
     
-    private func splitIntoDays() -> [Date: [ProcessedTrackPoint]] {
-        let timer = FunctionTimer()
-        var dayList = [Date: [ProcessedTrackPoint]]()
-        var days = Set<Date>()
-        for processedTrackPoint in processedTrackPoints {
-            days.insert(processedTrackPoint.trackPoint.dayDate)
-        }
-        for day in days {
-            dayList[day] = processedTrackPoints.filter { $0.trackPoint.dayDate == day }
-        }
-        print(timer.elapsedTimeMessage(resetStartTime: true))
-        return dayList
-    }
+//    private func splitIntoDays(processedTrackPoints: [ProcessedTrackPoint]) async -> [Date: [ProcessedTrackPoint]] {
+//        let timer = FunctionTimer(withMessage: "")
+//        var dayList = [Date: [ProcessedTrackPoint]]()
+//        var days = Set<Date>()
+//        for processedTrackPoint in processedTrackPoints {
+//            days.insert(processedTrackPoint.trackPoint.dayDate)
+//        }
+//        for day in days {
+//            dayList[day] = processedTrackPoints.filter { $0.trackPoint.dayDate == day }
+//        }
+//        print("wieso hier? " + timer.elapsedTimeMessage(resetStartTime: true))
+//        return dayList
+//    }
     
     private func calculateVisibleTrack(for visibleRegion: MKCoordinateRegion) {
         let long = visibleRegion.center.longitude
