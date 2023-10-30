@@ -7,12 +7,14 @@
 
 import Foundation
 
-extension Array where Element == ProcessedTrackPoint {
+extension Array where Element == [ProcessedTrackPoint] {
     var csvRepresentation: String {
         var exportString = ""
-        for processedTrackpoint in self {
-            let trackpoint = processedTrackpoint.trackPoint
-            exportString += "\(trackpoint.timestamp)\t\(trackpoint.latitude)\t\(trackpoint.longitude)\t\(trackpoint.altitude)\n"
+        for track in self {
+            for processedTrackpoint in track {
+                let trackpoint = processedTrackpoint.trackPoint
+                exportString += "\(trackpoint.timestamp)\t\(trackpoint.latitude)\t\(trackpoint.longitude)\t\(trackpoint.altitude)\n"
+            }
         }
         return exportString
     }
@@ -34,18 +36,7 @@ extension Array where Element == ProcessedTrackPoint {
     init(csvString data: String) async {
         let lines = data.components(separatedBy: "\n")
         let trackpoints = lines.compactMap(Self.readRecordFrom)
-        let (points, _) = await ProcessedTrackPoint.processedTrackpoints(from: trackpoints, in: [Track]())
-
-        let sortedDates = points.keys.sorted()
-        var allTPs = [ProcessedTrackPoint]()
-        for date in sortedDates {
-            allTPs.append(contentsOf: points[date]!)
-        }
-        self = allTPs
-
-//        self = points.reduce([ProcessedTrackPoint](), { partialResult, track in
-//            return partialResult + track.value
-//        })
+        self = await ProcessedTrackPoint.processedTrackpoints(from: trackpoints)
     }
 
     private static let dateFmt: DateFormatter = {

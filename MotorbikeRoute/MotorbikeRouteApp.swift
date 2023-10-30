@@ -14,7 +14,6 @@ struct MotorbikeRouteApp: App {
     var body: some Scene {
         DocumentGroup(editing: .itemDocument, migrationPlan: MotorbikeRouteMigrationPlan.self) {
              TrackedRoute()
-//            TestSplitView()
         }
         .commands {
             MenuCommands()
@@ -27,6 +26,10 @@ struct ActiveViewModelKey: FocusedValueKey {
     typealias Value = TrackedRouteModel
 }
 
+struct ImportActionKey: FocusedValueKey {
+    typealias Value = (URL) -> Void
+}
+
 extension FocusedValues {
     var activeViewModel: TrackedRouteModel? {
         get {
@@ -34,6 +37,14 @@ extension FocusedValues {
         }
         set {
             self[ActiveViewModelKey.self] = newValue
+        }
+    }
+    var importAction: ((URL) -> Void)? {
+        get {
+            self[ImportActionKey.self]
+        }
+        set {
+            self[ImportActionKey.self] = newValue
         }
     }
 }
@@ -58,7 +69,6 @@ struct MotorbikeRouteVersionedSchema: VersionedSchema {
     static var versionIdentifier = Schema.Version(1, 0, 0)
 
     static var models: [any PersistentModel.Type] = [
-        TrackPoint.self,
-        Track.self
+        TrackPoint.self
     ]
 }

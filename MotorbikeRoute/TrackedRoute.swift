@@ -7,7 +7,6 @@
 
 import SwiftUI
 import SwiftData
-import MapKit
 import Combine
 
 enum DirectionOnMap {
@@ -19,162 +18,167 @@ struct TrackedRoute: View {
     @Query(sort: [SortDescriptor(\TrackPoint.timestamp)])
     private var trackpoints: [TrackPoint]
 
-    @Query(sort: [SortDescriptor(\Track.begin)])
-    private var tracks: [Track]
-
 #if os(iOS)
     @StateObject private var locationObserver = LocationObserver()
 #endif
 
     @StateObject private var model = TrackedRouteModel()
 
-    @State private var mapType = MapType.standard
-    @State private var mapStyle = MapStyle.standard(elevation: .realistic)
-    @State private var position: MapCameraPosition = .automatic
+    @State private var selectedSubTrack: TrackedRouteModel.SubTrack?
+    @State private var showEntireTrack = true
 
-    @State private var preferredColumn = NavigationSplitViewColumn.content
+    @State private var showImporter = false
+    @State private var showExporter = false
+    @State private var exportDocument: CSVDocument?
 
-    @State private var daySelection: Date?
-
-    enum MapType {
-        case standard, hybrid
-    }
+    @State private var showAlert = false
+    @State private var alertText = "An error occurred"
 
     var body: some View {
         NavigationSplitView() {
-//#if os(macOS)
-//                List {
-//                    Text((model.routeDays.first ?? Date()).formatted(.dateTime.day().month().year()))
-//                }
-
-//            Text(model.infoText)
-
-            List {
-                ForEach(model.routeDays, id: \.self) { date in
-                    Button(date.formatted(.dateTime.day().month().year())) {
-                        model.currentDay = date
-                        position = .automatic
-                    }
-                }
-            }
-//#endif
-        } content: {
-            //            HSplitView {
-            Map(position: $position) {
-                if model.coords.count > 4 {
-                    MapPolyline(coordinates: model.coords)
-                        .stroke(.blue, lineWidth: 6)
-
-                    if let currentCoordinate = model.currentCoordinate {
-                        Marker(
-                            model.markerText,
-                            image: model.direction == .rightToLeft ? "motorbikeRTL": "motorbikeLTR",
-                            coordinate: currentCoordinate
-                        )
-                    }
-                }
-            }
-            .overlay(alignment: .bottomLeading) {
-                Button {
-                    if mapType == .standard {
-                        mapType = .hybrid
-                        mapStyle = .hybrid(elevation: .realistic)
-                    } else {
-                        mapType = .standard
-                        mapStyle = .standard(elevation: .realistic)
-                    }
-                } label: {
-                    Image(systemName: (mapType == .standard) ? "building.2": "map")
-                }
-                .padding(4)
-                .background(.thickMaterial)
-                .clipShape(RoundedRectangle(cornerRadius: 6))
-                .padding([.leading, .bottom], 6)
-            }
 #if os(iOS)
-            .overlay(alignment: .topLeading) {
-                Menu {
-                    ForEach(model.routeDays, id: \.self) { date in
-                        Button(date.formatted(.dateTime.day().month().year())) {
-                            model.currentDay = date
-                            position = .automatic
+            if UIDevice.current.userInterfaceIdiom == .phone {
+                NavigationLink {
+                    TrackedRouteMapView()
+                        .environmentObject(model)
+                        .focusedSceneValue(\.activeViewModel, model)
+                        .toolbar {
+                            ToolbarItem {
+                                Button(action: exportTrackpoints) {
+                                    Label("Export", systemImage: "square.and.arrow.up")
+                                }
+                            }
+                            ToolbarItem {
+                                Button {
+                                    showImporter = true
+                                } label: {
+                                    Label("Import",
+                                          systemImage: "square.and.arrow.down")
+                                }
+                            }
                         }
-                    }
                 } label: {
-                    Label("By Day", systemImage: "calendar")
+                    Text("Show map")
                 }
-                .padding(4)
-                .background(.thickMaterial)
-                .clipShape(RoundedRectangle(cornerRadius: 6))
-                .padding([.leading, .top], 6)
+                .padding(20)
             }
 #endif
-            .mapStyle(mapStyle) // standard, hybrid or imagery
-            .safeAreaInset(edge: .bottom) {
-                HStack {
-                    Spacer()
-                    VStack {
-                        Text(model.infoText)
-                            .padding(.top, 4)
-                        Slider(value: $model.sliderValue)
-                            .padding([.leading, .trailing, .bottom], 8)
-                            .disabled(model.isCalculating)
-
-                    }
-                    Spacer()
-                }
-                .background(.thinMaterial)
-            }
-            .focusedSceneValue(\.activeViewModel, model)
-            .onAppear {
-                if model.numberOfTrackPoints != trackpoints.count {
-                    Task {
-                        let newTracks = await model.newRoute(with: trackpoints, tracks: tracks)
-                        for track in newTracks {
-                            modelContext.insert(track)
-                        }
+            if !model.subTracks.isEmpty {
+                Toggle("Show entire track", isOn: $showEntireTrack)
+                    .padding()
+                List(model.subTracks, selection: $selectedSubTrack) { subtrack in
+                    NavigationLink(value: subtrack) {
+                        Text(subtrack.title)
                     }
                 }
+                .disabled(showEntireTrack)
             }
-            .onMapCameraChange { context in
-                model.recalculateRegion(for: context.region)
-            }
-            .mapControls {
-                MapUserLocationButton()
-                MapPitchToggle()
-                MapCompass()
-                MapScaleView()
-            }
-            .toolbar {
 #if os(iOS)
-                ToolbarItem {
-                    if locationObserver.isTracking {
-                        Button("Stop") {
-                            locationObserver.stopTrackingLocations()
-                        }
-                    } else {
-                        Button("Track") {
-                            locationObserver.startTrackingLocations(into: modelContext)
+                if locationObserver.isTracking {
+                    Button("Stop tracking") {
+                        locationObserver.stopTrackingLocations()
+                    }
+                    .buttonStyle(.borderedProminent)
+                    Text("Number of recorded trackpoints: \(trackpoints.count)")
+                } else {
+                    Button("Start tracking") {
+                        locationObserver.startTrackingLocations(into: modelContext)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .padding()
+                    if model.subTracks.isEmpty {
+                        Button {
+                            showImporter = true
+                        } label: {
+                            Label("Import from csv",
+                                  systemImage: "square.and.arrow.down")
                         }
                     }
                 }
-//                ToolbarItem {
-//                    NavigationLink {
-//                        TrackedPoints(modelContext: modelContext, model: model)
-//                    } label: {
-//                        Label("List", systemImage: "list.bullet.circle")
-//                    }
-//                }
 #endif
-            }
         } detail: {
-            //            .layoutPriority(1)
-//#if os(macOS)
-            TrackedPoints(modelContext: modelContext, model: model)
-            //                .frame(maxWidth:300)
-//#endif
+            TrackedRouteMapView()
+                .environmentObject(model)
+                .focusedSceneValue(\.activeViewModel, model)
+                .toolbar {
+                    ToolbarItem {
+                        Button(action: exportTrackpoints) {
+                            Label("Export", systemImage: "square.and.arrow.up")
+                        }
+                    }
+                    ToolbarItem {
+                        Button {
+                            showImporter = true
+                        } label: {
+                            Label("Import",
+                                  systemImage: "square.and.arrow.down")
+                        }
+                    }
+                }
         }
+        .fileImporter(isPresented: $showImporter, allowedContentTypes: [.text]) { result in
+            if case let .success(filepath) = result {
+                importTrackpoints(from: filepath)
+            }
+        }
+        .fileExporter(isPresented: $showExporter, document: exportDocument, contentType: .plainText, defaultFilename: "Route.csv") { result in
+            switch result {
+            case .success(let url):
+                print("Saved to \(url)")
+            case .failure(let error):
+                print(error.localizedDescription)
+            }
+        }
+        .alert(isPresented: $showAlert) {
+            Alert(title: Text(alertText))
+        }
+        .onAppear {
+            if model.numberOfTrackPoints != trackpoints.count {
+                model.newRoute(with: trackpoints)
+            }
+        }
+        .onChange(of: selectedSubTrack) { _, newValue in
+            model.currentSubTrack = newValue
+        }
+        .onChange(of: showEntireTrack) { _, newValue in
+            if newValue {
+                model.currentSubTrack = nil
+            } else {
+                model.currentSubTrack = selectedSubTrack
+            }
+        }
+        .focusedSceneValue(\.importAction) { url in
+            importTrackpoints(from: url)
+        }
+    }
 
-        //            }
+    private func exportTrackpoints() {
+        let exportString = model.trackpointsByTrack.csvRepresentation
+        exportDocument = CSVDocument(initialText: exportString)
+        showExporter = true
+    }
+
+    private func importTrackpoints(from filepath: URL) {
+        Task {
+            do {
+                let tracks = try await [[ProcessedTrackPoint]](csvFilePath: filepath)
+                clearAll()
+                for track in tracks {
+                    for point in track {
+                        self.modelContext.insert(point.trackPoint)
+                    }
+                }
+                model.loadRoute(with: tracks)
+            } catch {
+                self.alertText = error.localizedDescription
+                self.showAlert = true
+            }
+        }
+    }
+
+    private func clearAll() {
+        for trackpoint in trackpoints {
+            modelContext.delete(trackpoint)
+        }
     }
 }

@@ -10,12 +10,18 @@ import SwiftData
 
 struct TrackedPoints: View {
     let modelContext: ModelContext
+
+    @Query(sort: [SortDescriptor(\TrackPoint.timestamp)])
+    private var trackpoints: [TrackPoint]
+
     @ObservedObject var model: TrackedRouteModel
 
     @State private var showImporter = false
+    @State private var showingExporter = false
     @State private var showAlert = false
     @State private var alertText = "An error occurred"
-    
+    @State private var exportDocument: CSVDocument?
+
     var body: some View {
         VStack {
             Text("Trackpoints: \(model.currentTrackpoints.count)")
@@ -70,6 +76,14 @@ struct TrackedPoints: View {
                     importTrackpoints(from: filepath)
                 }
             }
+            .fileExporter(isPresented: $showingExporter, document: exportDocument, contentType: .plainText) { result in
+                switch result {
+                case .success(let url):
+                    print("Saved to \(url)")
+                case .failure(let error):
+                    print(error.localizedDescription)
+                }
+            }
             .alert(isPresented: $showAlert, content: {
                 Alert(title: Text(alertText))
             })
@@ -80,13 +94,15 @@ struct TrackedPoints: View {
     }
 
     private func clearAll() {
-//        for trackpoint in model.processedTrackPoints {
-//            modelContext.delete(trackpoint.trackPoint)
-//        }
+        for trackpoint in trackpoints {
+            modelContext.delete(trackpoint)
+        }
     }
     
     private func exportTrackpoints() {
-//        let exportString = model.processedTrackPoints.csvRepresentation
+        let exportString = model.trackpointsByTrack.csvRepresentation
+        exportDocument = CSVDocument(initialText: exportString)
+        showingExporter = true
 #if os(iOS)
 //        let avActivityViewController = UIActivityViewController(activityItems: [exportString], applicationActivities: nil)
 //        
@@ -97,12 +113,13 @@ struct TrackedPoints: View {
     }
     
     private func importTrackpoints(from filepath: URL) {
-//        DispatchQueue(label: "background", qos: .background).async {
         Task {
             do {
-                let points = try await [ProcessedTrackPoint](csvFilePath: filepath)
-                for point in points {
-                    self.modelContext.insert(point.trackPoint)
+                let tracks = try await [[ProcessedTrackPoint]](csvFilePath: filepath)
+                for track in tracks {
+                    for point in track {
+                        self.modelContext.insert(point.trackPoint)
+                    }
                 }
             } catch {
                 self.alertText = error.localizedDescription
@@ -113,9 +130,9 @@ struct TrackedPoints: View {
 
     private func deleteItems(offsets: IndexSet) {
         withAnimation {
-//            for index in offsets {
-//                modelContext.delete(model.trackpoints[index])
-//            }
+            for index in offsets {
+                modelContext.delete(model.currentTrackpoints[index].trackPoint)
+            }
         }
     }
 }

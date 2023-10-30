@@ -9,7 +9,8 @@ import SwiftUI
 
 struct MenuCommands: Commands {
     @Environment(\.modelContext) private var modelContext
-    @FocusedValue(\.activeViewModel) var activeViewModel
+//    @FocusedValue(\.activeViewModel) var activeViewModel
+    @FocusedValue(\.importAction) var importAction
 
     var body: some Commands {
         CommandMenu("Routes") {
@@ -35,24 +36,7 @@ struct MenuCommands: Commands {
 
                 if dialog.runModal() ==  NSApplication.ModalResponse.OK {
                     if let url = dialog.url {
-                        do {
-                            let csvString = try String(contentsOf: url, encoding: .utf8)
-//                            let trackpoints = [TrackPoint](csvString: csvString)
-                            let lines = csvString.components(separatedBy: .newlines)
-                            lines.forEach { line in
-                                if let trackPoint = readRecordFrom(csvLine: line) {
-                                    modelContext.insert(trackPoint)
-                                }
-                            }
-
-//                            activeViewModel?.trackpoints = [TrackPoint](csvString: csvString)
-
-                            // how to get access to the currently active view model to update the inputText variable?
-                            // viewModel.inputText = string
-                        }
-                        catch {
-                            print("Error \(error)")
-                        }
+                        importAction?(url)
                     }
                 }
             }

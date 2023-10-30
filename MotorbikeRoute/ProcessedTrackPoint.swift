@@ -1,0 +1,243 @@
+//
+//  ProcessedTrackPoint.swift
+//  MotorbikeRoute
+//
+//  Created by Alex da Franca on 28.10.23.
+//
+
+import Foundation
+import CoreLocation
+import Combine
+
+// A wrapper around TrackPoint, which stores precomputed values
+// like the distance to the previous point
+// the speed, calculated from the previous and the next point
+// and the label, which will be displayed at this trackpoint on the map
+//
+struct ProcessedTrackPoint: Identifiable, Equatable, Hashable {
+    let id = UUID().uuidString
+    let trackPoint: TrackPoint
+    let coord: CLLocationCoordinate2D
+    let distanceToPreviousPoint: Double
+    let speed: Int
+    let markerText: String
+
+    func hash(into hasher: inout Hasher) {
+        id.hash(into: &hasher)
+    }
+    static func == (lhs: ProcessedTrackPoint, rhs: ProcessedTrackPoint) -> Bool {
+        return lhs.id == rhs.id
+    }
+}
+
+extension ProcessedTrackPoint {
+    static var dummy: ProcessedTrackPoint {
+        return ProcessedTrackPoint(
+            trackPoint: TrackPoint(
+                timestamp: Date(),
+                latitude: 0,
+                longitude: 0,
+                altitude: 0
+            ),
+            coord: CLLocationCoordinate2D(latitude: 0, longitude: 0),
+            distanceToPreviousPoint: 0,
+            speed: 0,
+            markerText: ""
+        )
+    }
+}
+
+extension ProcessedTrackPoint {
+    init(trackPoint: TrackPoint, previous: TrackPoint?, next: TrackPoint?) {
+        self.trackPoint = trackPoint
+        coord = CLLocationCoordinate2D(latitude: trackPoint.latitude, longitude: trackPoint.longitude)
+        distanceToPreviousPoint = previous?.distance(to: trackPoint) ?? 0
+        let speed = Int(Self.calculateSpeed(at: trackPoint, previous: previous, next: next))
+        let date = "\(trackPoint.timestamp.formatted(date: .omitted, time: .standard)) Uhr"
+        markerText = "\(date) Uhr\n\(speed) km/h\nHöhe: \(Int(trackPoint.altitude))"
+        self.speed = speed
+    }
+
+    /// This is the "workhorse". It calculates all the precomputed values and may take several seconds
+    /// for a large list of trackPoints. (4 seconds for 40K trackpoints), therefore it is async.
+    /// 
+    /// - Parameters:
+    ///   - input: list of trackPoints from SwiftData (recorded coordinates with timestamp)
+    ///   - progressPublisher: Publisher object to update the UI (progress bar or similar)
+    /// - Returns: List of Lists with trackpoints subdivided in subTracks (split up at each stop/pause
+    /// )
+    static func processedTrackpoints(
+        from input: [TrackPoint],
+        progressPublisher: PassthroughSubject<(Int, Int), Never>? = nil
+    ) async -> [[ProcessedTrackPoint]] {
+
+        // first sort the input by date
+        // This step could be omitted, as we query the points sorted from SwiftData.
+        // But you never know. And it is fairly fast...
+        let trackpoints = input.sorted { point1, point2 in
+            return point1.timestamp < point2.timestamp
+        }
+
+        let cnt = trackpoints.count
+
+        // the store for all points / all subTracks
+        var processedData = [[ProcessedTrackPoint]]()
+
+        // if there is only one point, it is not a track
+        guard cnt > 1 else {
+            progressPublisher?.send(completion: .finished)
+            return processedData
+        }
+
+        // send update to the UI
+        progressPublisher?.send((0, cnt))
+
+        // The store fr the current subTrack
+        var processed = [ProcessedTrackPoint]()
+
+        // process the first point (which hasn't a "previous" point)
+        var currentPoint = trackpoints[0]
+        var currentProcessed = ProcessedTrackPoint(trackPoint: currentPoint, previous: nil, next: trackpoints[1])
+
+        // ...and append it to the list
+        processed.append(currentProcessed)
+        // ..and send update to the UI
+        progressPublisher?.send((1, cnt))
+
+        var possibleSplit = [Int]()
+
+        for index in 1...(cnt - 2) {
+            // If the time distance between two consecutive points is more than 90 seconds, we split into a subtrack
+            if trackpoints[index].timestamp.timeIntervalSince(currentPoint.timestamp) > 90 {
+                // a subtrack with less than 10 points is just discarded
+                // if all points are within a certain area, we discard them as well
+                if processed.count > 10,
+                   !areAllInsideRadius(radius: 0.0002, points: processed) {
+                    processedData.append(processed)
+                }
+                // start a new subTrack
+                processed = [ProcessedTrackPoint]()
+            } else {
+                // We gather adjacent points, which "look like" not moving.
+                if trackpoints[index].timestamp.timeIntervalSince(currentPoint.timestamp) > 4 ||
+                    currentProcessed.speed < 3 ||
+                    currentProcessed.distanceToPreviousPoint < 1 {
+                    possibleSplit.append(processed.count)
+                } else {
+                    // If there are more than 5 consecutive points, which "look like" not moving...
+                    if possibleSplit.count > 5 {
+                        // we first remove all of the points, which apparently are a stop
+                        processed.removeLast(min(possibleSplit.count, processed.count))
+
+                        // again only subtracks with more than 10...
+                        // ...and not all within a certain area
+                        if processed.count > 10,
+                           !areAllInsideRadius(radius: 0.0002, points: processed) {
+                            processedData.append(processed)
+                        }
+                        // start a new subTrack
+                        processed = [ProcessedTrackPoint]()
+                    }
+                    // reset the list of points, which "look like" not moving, because this is not one of them -> else
+                    possibleSplit = [Int]()
+                }
+            }
+            // calculate ProcessedTrackPoint from trackPoint
+            currentProcessed = ProcessedTrackPoint(
+                trackPoint: trackpoints[index],
+                previous: trackpoints[index - 1],
+                next: trackpoints[index + 1]
+            )
+            // ...and append it to the list
+            processed.append(currentProcessed)
+            // update current value
+            currentPoint = trackpoints[index]
+            // ..and send update to the UI
+            progressPublisher?.send((index + 1, cnt))
+        }
+
+        // process the last point (which hasn't a "next" point)
+        let last = ProcessedTrackPoint(trackPoint: trackpoints[cnt - 1], previous: trackpoints[cnt - 2], next: nil)
+        processed.append(last)
+        if processed.count > 10 {
+            processedData.append(processed)
+        }
+
+        progressPublisher?.send((cnt, cnt))
+        progressPublisher?.send(completion: .finished)
+
+        return processedData
+    }
+
+    private static func areAllInsideRadius(radius: CGFloat, points: [ProcessedTrackPoint]) -> Bool {
+        let longitudes = points.map { $0.trackPoint.longitude }
+            .sorted()
+        let latitudes = points.map { $0.trackPoint.latitude }
+            .sorted()
+        let extentLong = (longitudes.last ?? 0) - (longitudes.first ?? 0)
+        let extentLat = (latitudes.last ?? 0) - (latitudes.first ?? 0)
+        return (extentLat / 2) < radius && (extentLong / 2) < radius
+    }
+
+    private static func calculateSpeed(at trackPoint: TrackPoint, previous: TrackPoint?, next: TrackPoint?) -> Double {
+        let trackPoints: [TrackPoint]
+        if let previous = previous,
+           let next = next {
+            trackPoints = [previous, next]
+        } else if let previous = previous {
+            trackPoints = [previous, trackPoint]
+        } else if let next = next {
+            trackPoints = [trackPoint, next]
+        } else {
+            trackPoints = [trackPoint]
+        }
+        guard trackPoints.count > 1 else { return 0 }
+        guard let start = trackPoints.first,
+              let end = trackPoints.last else {
+            return 0
+        }
+        let distance = start.distance(to: end)
+        let interval = end.timestamp.timeIntervalSince(start.timestamp)
+        let speed = (distance / interval) * 3.6
+        if speed == .infinity || speed == .nan {
+            return 0
+        }
+        return speed
+    }
+}
+
+private extension Date {
+    var atMidnight: Date {
+        var comps = Calendar.current.dateComponents([.year, .month, .day], from: self)
+        comps.day = (comps.day ?? 0) + 1
+        comps.hour = 0
+        comps.minute = 0
+        comps.second = 0
+        return Calendar.current.date(from: comps) ?? self.addingTimeInterval(10)
+    }
+}
+
+private extension TrackPoint {
+    func distance(to otherPoint: TrackPoint) -> Double {
+        let earthRadius: Double = 6371000 // Earth's radius in meters
+
+        let lat1 = latitude.degreesToRadians
+        let lon1 = longitude.degreesToRadians
+        let lat2 = otherPoint.latitude.degreesToRadians
+        let lon2 = otherPoint.longitude.degreesToRadians
+
+        let dLat = lat2 - lat1
+        let dLon = lon2 - lon1
+
+        let a = sin(dLat / 2) * sin(dLat / 2) + cos(lat1) * cos(lat2) * sin(dLon / 2) * sin(dLon / 2)
+        let c = 2 * atan2(sqrt(a), sqrt(1 - a))
+
+        return earthRadius * c
+    }
+}
+
+private extension Double {
+    var degreesToRadians: Double {
+        return self * .pi / 180
+    }
+}
