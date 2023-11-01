@@ -352,7 +352,9 @@ class TrackedRouteModel: ObservableObject {
         guard currentTrackpoints.count > 1 else {
             return 0
         }
-        return currentTrackpoints.reduce(0.0) { partialResult, processedTrackPoint in
+        return currentTrackpoints
+            .dropFirst()
+            .reduce(0.0) { partialResult, processedTrackPoint in
             return partialResult + processedTrackPoint.distanceToPreviousPoint
         }
     }

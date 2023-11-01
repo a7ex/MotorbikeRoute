@@ -92,7 +92,7 @@ extension ProcessedTrackPoint {
         // send update to the UI
         progressPublisher?.send((0, cnt))
 
-        // The store fr the current subTrack
+        // The store for the current subTrack
         var processed = [ProcessedTrackPoint]()
 
         // process the first point (which hasn't a "previous" point)

@@ -15,8 +15,10 @@ class LocationObserver: ObservableObject {
     
     func startTrackingLocations(into modelContext: ModelContext) {
         self.modelContext = modelContext
-        locationTracker.onUpdateLocation { trackPoint in
-            modelContext.insert(trackPoint)
+        locationTracker.onUpdateLocation { [weak self] trackPoint in
+            if let ctx = self?.modelContext {
+                ctx.insert(trackPoint)
+            }
         }
         locationTracker.startTrackingLocations()
         isTracking = true

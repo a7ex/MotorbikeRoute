@@ -14,6 +14,7 @@ enum DirectionOnMap {
 }
 
 struct TrackedRoute: View {
+    @Environment(\.documentConfiguration) private var configuration: DocumentConfiguration?
     @Environment(\.modelContext) private var modelContext
     @Query(sort: [SortDescriptor(\TrackPoint.timestamp)])
     private var trackpoints: [TrackPoint]
@@ -61,6 +62,8 @@ struct TrackedRoute: View {
                     Text("Show map")
                 }
                 .padding(20)
+                .navigationTitle("\(configuration?.fileURL?.lastPathComponent ?? "Ohne Titel")")
+                .navigationBarTitleDisplayMode(.inline)
             }
 #endif
             if !model.subTracks.isEmpty {
