@@ -18,6 +18,7 @@ struct TrackedRouteMapView: View {
     @State private var mapType = MapType.standard
 
     @State private var inspectorIsShowing = true
+    @State private var listIsShowing = false
 
     enum MapType {
         case standard, hybrid
@@ -73,9 +74,9 @@ struct TrackedRouteMapView: View {
                     Image(systemName: "dot.arrowtriangles.up.right.down.left.circle")
                         .resizable()
                         .aspectRatio(contentMode: .fit)
-                        .foregroundStyle(position == .automatic ? .white: Color("AccentColor"))
+                        .foregroundStyle(position == .automatic ? .white: Color.teal)
                         .background(Circle()
-                            .fill(position == .automatic ? Color("AccentColor"): .clear)
+                            .fill(position == .automatic ? Color.teal: .clear)
                         )
                         .background(.thickMaterial)
                         .clipShape(Circle())
@@ -123,9 +124,9 @@ struct TrackedRouteMapView: View {
                 Image(systemName: "dot.arrowtriangles.up.right.down.left.circle")
                     .resizable()
                     .aspectRatio(contentMode: .fit)
-                    .foregroundStyle(position == .automatic ? .white: Color("AccentColor"))
+                    .foregroundStyle(position == .automatic ? .white: Color.teal)
                     .background(Circle()
-                        .fill(position == .automatic ? Color("AccentColor"): .clear)
+                        .fill(position == .automatic ? Color.teal: .clear)
                     )
             }
             .padding(4)
@@ -169,8 +170,13 @@ struct TrackedRouteMapView: View {
             MapScaleView()
         }
         .inspector(isPresented: $inspectorIsShowing) {
-            RouteStatisticsView(model: model, inspectorIsShowing: $inspectorIsShowing)
-                .inspectorColumnWidth(min: 200, ideal: 400, max: 600)
+            if listIsShowing {
+                TrackpointListView(model: model, inspectorIsShowing: $inspectorIsShowing)
+                    .inspectorColumnWidth(min: 200, ideal: 400, max: 600)
+            } else {
+                RouteStatisticsView(model: model, inspectorIsShowing: $inspectorIsShowing)
+                    .inspectorColumnWidth(min: 200, ideal: 400, max: 600)
+            }
         }
         .onAppear {
             if model.currentTrackpoints.isEmpty {
@@ -180,9 +186,19 @@ struct TrackedRouteMapView: View {
         .toolbar {
             ToolbarItem {
                 Button {
+                    listIsShowing = false
                     inspectorIsShowing.toggle()
                 } label: {
                     Label("Toggle Inspector", systemImage: "info.circle")
+                }
+                .disabled(model.currentTrackpoints.isEmpty)
+            }
+            ToolbarItem {
+                Button {
+                    listIsShowing = true
+                    inspectorIsShowing.toggle()
+                } label: {
+                    Label("Toggle Inspector", systemImage: "list.bullet.clipboard")
                 }
                 .disabled(model.currentTrackpoints.isEmpty)
             }
