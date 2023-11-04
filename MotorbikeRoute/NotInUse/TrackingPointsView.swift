@@ -71,7 +71,7 @@ struct TrackingPointsView: View {
     private func exportTrackpoints() {
         var exportString = ""
         for trackpoint in trackPoints {
-            exportString += "\(dateFmt.string(from: trackpoint.timestamp))\t\(trackpoint.latitude)\t\(trackpoint.longitude)\t\(trackpoint.altitude)\n"
+            exportString += "\(Formatters.date.string(from: trackpoint.timestamp))\t\(trackpoint.latitude)\t\(trackpoint.longitude)\t\(trackpoint.altitude)\n"
         }
 #if os(iOS)
         let avActivityViewController = UIActivityViewController(activityItems: [exportString], applicationActivities: nil)
@@ -102,16 +102,10 @@ struct TrackingPointsView: View {
         }
     }
     
-    private let dateFmt: DateFormatter = {
-        let dateFormatter = DateFormatter()
-        dateFormatter.dateFormat = "yyyy-MM-dd HH:mm:ss.SSSS ZZZZ"
-        return dateFormatter
-    }()
-    
     private func readRecordFrom(csvLine: String) {
         let fields = csvLine.components(separatedBy: "\t")
         guard fields.count == 4 else { return }
-        guard let date = dateFmt.date(from: fields[0]) else { return }
+        guard let date = Formatters.date.date(from: fields[0]) else { return }
         guard let latitude = Double(fields[1]) else { return }
         guard let longitude = Double(fields[2]) else { return }
         guard let altitude = Double(fields[3]) else { return }

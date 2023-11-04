@@ -45,16 +45,10 @@ struct MenuCommands: Commands {
 #endif
     }
 
-    private static let dateFmt: DateFormatter = {
-        let dateFormatter = DateFormatter()
-        dateFormatter.dateFormat = "yyyy-MM-dd HH:mm:ss.SSSS ZZZZ"
-        return dateFormatter
-    }()
-
     private func readRecordFrom(csvLine: String) -> TrackPoint? {
         let fields = csvLine.components(separatedBy: "\t")
         guard fields.count == 4 else { return nil }
-        guard let date = Self.dateFmt.date(from: fields[0]) else { return nil }
+        guard let date = Formatters.date.date(from: fields[0]) else { return nil }
         guard let latitude = Double(fields[1]) else { return nil }
         guard let longitude = Double(fields[2]) else { return nil }
         guard let altitude = Double(fields[3]) else { return nil }
