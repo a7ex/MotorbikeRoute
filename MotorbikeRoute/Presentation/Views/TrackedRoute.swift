@@ -36,8 +36,6 @@ struct TrackedRoute: View {
     @State private var showAlert = false
     @State private var alertText = "An error occurred"
 
-    @State private var inspectorIsShowing = true
-
     var body: some View {
         NavigationSplitView() {
 #if os(iOS)
