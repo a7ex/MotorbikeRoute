@@ -46,7 +46,11 @@ class TrackedRouteModel: ObservableObject {
     /// The slider manipulates the current position of the marker
     @Published var sliderValue = 0.0 {
         didSet {
-            calculateCurrentCoordinate()
+            if sliderValue == .infinity || sliderValue.isNaN {
+                sliderValue = 0.0 // this will come back here into didSet and then call calculateCurrentCoordinate()
+            } else {
+                calculateCurrentCoordinate()
+            }
         }
     }
 
@@ -145,7 +149,7 @@ class TrackedRouteModel: ObservableObject {
                             self.animatorTimer = nil
                         }
                     } else {
-                        for currentIndex in index...0 {
+                        for currentIndex in stride(from: index, through: 0, by: -1) {
                             if currentTrackpoints[currentIndex].trackPoint.timestamp < targetDate {
                                 if targetDate.timeIntervalSince(currentTrackpoints[currentIndex].trackPoint.timestamp) >
                                     currentTrackpoints[currentIndex + 1].trackPoint.timestamp.timeIntervalSince(targetDate) {

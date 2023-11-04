@@ -13,7 +13,7 @@ extension Array where Element == [ProcessedTrackPoint] {
         for track in self {
             for processedTrackpoint in track {
                 let trackpoint = processedTrackpoint.trackPoint
-                exportString += "\(trackpoint.timestamp)\t\(trackpoint.latitude)\t\(trackpoint.longitude)\t\(trackpoint.altitude)\n"
+                exportString += "\(Self.dateFmt.string(from: trackpoint.timestamp))\t\(trackpoint.latitude)\t\(trackpoint.longitude)\t\(trackpoint.altitude)\n"
             }
         }
         return exportString
@@ -41,7 +41,7 @@ extension Array where Element == [ProcessedTrackPoint] {
 
     private static let dateFmt: DateFormatter = {
         let dateFormatter = DateFormatter()
-        dateFormatter.dateFormat = "yyyy-MM-dd HH:mm:ss ZZZZ"
+        dateFormatter.dateFormat = "yyyy-MM-dd HH:mm:ss.SSSS ZZZZ"
         return dateFormatter
     }()
     

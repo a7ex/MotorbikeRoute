@@ -54,21 +54,3 @@ extension UTType {
         UTType(importedAs: "com.farbflash.motorbikeroute")
     }
 }
-
-struct MotorbikeRouteMigrationPlan: SchemaMigrationPlan {
-    static var schemas: [VersionedSchema.Type] = [
-        MotorbikeRouteVersionedSchema.self,
-    ]
-
-    static var stages: [MigrationStage] = [
-        // Stages of migration between VersionedSchema, if required.
-    ]
-}
-
-struct MotorbikeRouteVersionedSchema: VersionedSchema {
-    static var versionIdentifier = Schema.Version(1, 0, 0)
-
-    static var models: [any PersistentModel.Type] = [
-        TrackPoint.self
-    ]
-}

@@ -15,6 +15,7 @@ enum DirectionOnMap {
 
 struct TrackedRoute: View {
     @Environment(\.documentConfiguration) private var configuration: DocumentConfiguration?
+    @Environment(\.openWindow) private var openWindow
     @Environment(\.modelContext) private var modelContext
     @Query(sort: [SortDescriptor(\TrackPoint.timestamp)])
     private var trackpoints: [TrackPoint]
@@ -34,6 +35,8 @@ struct TrackedRoute: View {
 
     @State private var showAlert = false
     @State private var alertText = "An error occurred"
+
+    @State private var inspectorIsShowing = true
 
     var body: some View {
         NavigationSplitView() {
@@ -58,6 +61,15 @@ struct TrackedRoute: View {
                                 }
                             }
                         }
+//                        .toolbar {
+//                            ToolbarItem {
+//                                NavigationLink {
+//                                    Text("Chart")
+//                                } label: {
+//                                    Image(systemName: "chart.line.uptrend.xyaxis.circle")
+//                                }
+//                            }
+//                        }
                 } label: {
                     Text("Show map")
                 }
@@ -100,24 +112,42 @@ struct TrackedRoute: View {
                 }
 #endif
         } detail: {
-            TrackedRouteMapView()
-                .environmentObject(model)
-                .focusedSceneValue(\.activeViewModel, model)
-                .toolbar {
-                    ToolbarItem {
-                        Button(action: exportTrackpoints) {
-                            Label("Export", systemImage: "square.and.arrow.up")
+            NavigationStack {
+                TrackedRouteMapView()
+                    .environmentObject(model)
+                    .focusedSceneValue(\.activeViewModel, model)
+                    .toolbar {
+                        ToolbarItem {
+                            Button(action: exportTrackpoints) {
+                                Label("Export", systemImage: "square.and.arrow.up")
+                            }
                         }
-                    }
-                    ToolbarItem {
-                        Button {
-                            showImporter = true
-                        } label: {
-                            Label("Import",
-                                  systemImage: "square.and.arrow.down")
+                        ToolbarItem {
+                            Button {
+                                showImporter = true
+                            } label: {
+                                Label("Import",
+                                      systemImage: "square.and.arrow.down")
+                            }
                         }
+//                        ToolbarItem {
+//#if os(iOS) // only iPad
+//                            NavigationLink {
+//                                Text("Chart")
+//                            } label: {
+//                                Image(systemName: "chart.line.uptrend.xyaxis.circle")
+//                            }
+//#else // macOS
+//                            Button {
+////                                openWindow(id: "RouteStatistics", value: <#T##Decodable & Encodable & Hashable#>)
+//                                openWindow(id: "RouteStatistics")
+//                            } label: {
+//                                Image(systemName: "chart.line.uptrend.xyaxis.circle")
+//                            }
+//#endif
+//                        }
                     }
-                }
+            }
         }
         .fileImporter(isPresented: $showImporter, allowedContentTypes: [.text]) { result in
             if case let .success(filepath) = result {

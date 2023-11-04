@@ -9,12 +9,12 @@ import SwiftUI
 
 struct MenuCommands: Commands {
     @Environment(\.modelContext) private var modelContext
-//    @FocusedValue(\.activeViewModel) var activeViewModel
+    @FocusedValue(\.activeViewModel) var activeViewModel
     @FocusedValue(\.importAction) var importAction
 
     var body: some Commands {
         CommandMenu("Routes") {
-            Button("Map") { print("You pressed sub menu.") }
+            Button("Map \(activeViewModel?.numberOfTrackPoints ?? 0)") { print("You pressed sub menu.") }
                 .keyboardShortcut("M")
             Button("List") { print("You pressed sub menu.") }
                 .keyboardShortcut("L")
@@ -47,7 +47,7 @@ struct MenuCommands: Commands {
 
     private static let dateFmt: DateFormatter = {
         let dateFormatter = DateFormatter()
-        dateFormatter.dateFormat = "yyyy-MM-dd HH:mm:ss ZZZZ"
+        dateFormatter.dateFormat = "yyyy-MM-dd HH:mm:ss.SSSS ZZZZ"
         return dateFormatter
     }()
 

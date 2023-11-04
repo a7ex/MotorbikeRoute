@@ -71,7 +71,7 @@ struct TrackingPointsView: View {
     private func exportTrackpoints() {
         var exportString = ""
         for trackpoint in trackPoints {
-            exportString += "\(trackpoint.timestamp)\t\(trackpoint.latitude)\t\(trackpoint.longitude)\t\(trackpoint.altitude)\n"
+            exportString += "\(dateFmt.string(from: trackpoint.timestamp))\t\(trackpoint.latitude)\t\(trackpoint.longitude)\t\(trackpoint.altitude)\n"
         }
 #if os(iOS)
         let avActivityViewController = UIActivityViewController(activityItems: [exportString], applicationActivities: nil)
@@ -104,7 +104,7 @@ struct TrackingPointsView: View {
     
     private let dateFmt: DateFormatter = {
         let dateFormatter = DateFormatter()
-        dateFormatter.dateFormat = "yyyy-MM-dd HH:mm:ss ZZZZ"
+        dateFormatter.dateFormat = "yyyy-MM-dd HH:mm:ss.SSSS ZZZZ"
         return dateFormatter
     }()
     

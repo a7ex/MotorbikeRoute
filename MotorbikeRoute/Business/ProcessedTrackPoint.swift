@@ -47,6 +47,21 @@ extension ProcessedTrackPoint {
     }
 }
 
+extension Array where Element == TrackPoint {
+    func cleaningDuplicateDates() -> [TrackPoint] {
+        var output = [TrackPoint]()
+        if count < 1 { return output }
+        output.append(self[0])
+        for index in 1..<count {
+            if self[index].timestamp == self[index - 1].timestamp {
+//                output.append(TrackPoint(timestamp: self[index].timestamp.addingTimeInterval(0.5), latitude: self[index].latitude, longitude: self[index].longitude, altitude: self[index].altitude))
+            } else {
+                output.append(self[index])
+            }
+        }
+        return output
+    }
+}
 extension ProcessedTrackPoint {
     init(trackPoint: TrackPoint, previous: TrackPoint?, next: TrackPoint?) {
         self.trackPoint = trackPoint
@@ -74,7 +89,9 @@ extension ProcessedTrackPoint {
         // first sort the input by date
         // This step could be omitted, as we query the points sorted from SwiftData.
         // But you never know. And it is fairly fast...
-        let trackpoints = input.sorted { point1, point2 in
+        let trackpoints = input
+            .cleaningDuplicateDates()
+            .sorted { point1, point2 in
             return point1.timestamp < point2.timestamp
         }
 
