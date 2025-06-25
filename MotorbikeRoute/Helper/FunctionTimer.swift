@@ -60,7 +60,7 @@ public final class FunctionTimer {
 /// - parameter delay:   delay in seconds (can be a fraction of a section)
 /// - parameter closure: any closure, which doesn't expect a parameter and dosn't return anything
 ///
-public func performAfterDelay(_ delay: Double, closure:@escaping () -> Void) {
+public func performAfterDelay(_ delay: Double, closure:@escaping @Sendable () -> Void) {
     DispatchQueue.main.asyncAfter(
         deadline: DispatchTime.now() + Double(Int64(delay * Double(NSEC_PER_SEC))) / Double(NSEC_PER_SEC), execute: closure)
 }

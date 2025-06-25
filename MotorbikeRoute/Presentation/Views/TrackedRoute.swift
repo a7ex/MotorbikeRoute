@@ -25,6 +25,8 @@ struct TrackedRoute: View {
 #endif
 
     @StateObject private var model = TrackedRouteModel()
+    
+    @State private var inspectorIsShowing = false
 
     @State private var selectedSubTrack: TrackedRouteModel.SubTrack?
     @State private var showEntireTrack = true
@@ -128,6 +130,14 @@ struct TrackedRoute: View {
                                       systemImage: "square.and.arrow.down")
                             }
                         }
+                            ToolbarItem {
+                                Button {
+                                    inspectorIsShowing.toggle()
+                                } label: {
+                                    Label("Toggle Inspector", systemImage: "info.circle")
+                                }
+                                .disabled(model.currentTrackpoints.isEmpty)
+                            }
 //                        ToolbarItem {
 //#if os(iOS) // only iPad
 //                            NavigationLink {
@@ -163,7 +173,11 @@ struct TrackedRoute: View {
         .alert(isPresented: $showAlert) {
             Alert(title: Text(alertText))
         }
+        .inspector(isPresented: $inspectorIsShowing) {
+            InspectorView(model: model, inspectorIsShowing: $inspectorIsShowing)
+        }
         .onAppear {
+            print("On appear trackpoints.count = \(trackpoints.count)")
             if model.numberOfTrackPoints != trackpoints.count {
                 model.newRoute(with: trackpoints)
             }

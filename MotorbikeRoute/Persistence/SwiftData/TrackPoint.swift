@@ -9,7 +9,7 @@ import Foundation
 import SwiftData
 
 @Model
-final class TrackPoint {
+final class TrackPoint: Sendable {
     var timestamp: Date
     var latitude: Double
     var longitude: Double

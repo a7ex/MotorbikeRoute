@@ -12,16 +12,17 @@ struct RouteStatisticsView: View {
     @ObservedObject var model: TrackedRouteModel
     @Binding var inspectorIsShowing: Bool
     @State var indicator: CGFloat = 0
+//    @State private var currentplot: LineMark?
 
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: true) {
-            VStack {
+        //ScrollView(.horizontal, showsIndicators: true) {
+            VStack(alignment: .leading) {
                 Text("Speed:")
-                    .font(.largeTitle)
+                    .font(.headline)
                 if !model.isCalculating,
                    inspectorIsShowing {
                     Chart {
-                        Plot {
+                        Plot() {
                             ForEach(model.currentTrackpoints) { point in
                                 LineMark(x: .value("Period", point.trackPoint.timestamp), y: .value("Speed", point.speed))
                             }
@@ -29,11 +30,14 @@ struct RouteStatisticsView: View {
                         .foregroundStyle(.green)
                         .interpolationMethod(.catmullRom)
                     }
+                    .chartScrollableAxes([.horizontal])
+//                    .chartScrollPosition(x: $currentplot)
+                    .chartYAxis(.visible)
                     .chartOverlay(alignment: .topLeading) { overlayView($0) }
-                    .frame(width: max(400, CGFloat(model.currentTrackpoints.count)))
+                    //.frame(width: max(400, CGFloat(model.currentTrackpoints.count)))
                 }
                 Text("Height:")
-                    .font(.largeTitle)
+                    .font(.headline)
                     .padding(.top, 20)
                 if !model.isCalculating,
                    inspectorIsShowing {
@@ -45,14 +49,15 @@ struct RouteStatisticsView: View {
                         }
                         .foregroundStyle(.red)
                         .interpolationMethod(.catmullRom)
-
                     }
+                     .chartScrollableAxes([.horizontal])
+                    .chartYAxis(.visible)
                     .chartOverlay(alignment: .topLeading) { overlayView($0) }
-                    .frame(width: max(400, CGFloat(model.currentTrackpoints.count)))
+                    //.frame(width: max(400, CGFloat(model.currentTrackpoints.count)))
                 }
             }
             .padding()
-        }
+       // }
     }
 
     @ViewBuilder func overlayView(_ chartProxy: ChartProxy) -> some View {

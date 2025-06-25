@@ -123,6 +123,7 @@ struct TrackedRouteMapView: View {
             } label: {
                 Image(systemName: "dot.arrowtriangles.up.right.down.left.circle")
                     .resizable()
+                    .frame(maxWidth: 30, maxHeight: 30)
                     .aspectRatio(contentMode: .fit)
                     .foregroundStyle(position == .automatic ? .white: Color.teal)
                     .background(Circle()
@@ -151,7 +152,8 @@ struct TrackedRouteMapView: View {
                         .labelsHidden()
                         .padding([.leading, .bottom], 8)
                         Slider(value: $model.sliderValue)
-                            .padding([.leading, .trailing, .bottom], 8)
+                            .padding([.leading, .bottom], 8)
+                            .padding(.trailing, 40)
                     }
                     .disabled(model.isCalculating)
 
@@ -169,38 +171,9 @@ struct TrackedRouteMapView: View {
             MapCompass()
             MapScaleView()
         }
-        .inspector(isPresented: $inspectorIsShowing) {
-            if listIsShowing {
-                TrackpointListView(model: model, inspectorIsShowing: $inspectorIsShowing)
-                    .inspectorColumnWidth(min: 200, ideal: 400, max: 600)
-            } else {
-                RouteStatisticsView(model: model, inspectorIsShowing: $inspectorIsShowing)
-                    .inspectorColumnWidth(min: 200, ideal: 400, max: 600)
-            }
-        }
         .onAppear {
             if model.currentTrackpoints.isEmpty {
                 inspectorIsShowing = false
-            }
-        }
-        .toolbar {
-            ToolbarItem {
-                Button {
-                    listIsShowing = false
-                    inspectorIsShowing.toggle()
-                } label: {
-                    Label("Toggle Inspector", systemImage: "info.circle")
-                }
-                .disabled(model.currentTrackpoints.isEmpty)
-            }
-            ToolbarItem {
-                Button {
-                    listIsShowing = true
-                    inspectorIsShowing.toggle()
-                } label: {
-                    Label("Toggle Inspector", systemImage: "list.bullet.clipboard")
-                }
-                .disabled(model.currentTrackpoints.isEmpty)
             }
         }
 

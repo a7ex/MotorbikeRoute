@@ -13,7 +13,7 @@ extension Array where Element == [ProcessedTrackPoint] {
         for track in self {
             for processedTrackpoint in track {
                 let trackpoint = processedTrackpoint.trackPoint
-                exportString += "\(Formatters.date.string(from: trackpoint.timestamp))\t\(trackpoint.latitude)\t\(trackpoint.longitude)\t\(trackpoint.altitude)\n"
+                exportString += "\(Self.dateFmt.string(from: trackpoint.timestamp))\t\(trackpoint.latitude)\t\(trackpoint.longitude)\t\(trackpoint.altitude)\n"
             }
         }
         return exportString
@@ -38,11 +38,17 @@ extension Array where Element == [ProcessedTrackPoint] {
         let trackpoints = lines.compactMap(Self.readRecordFrom)
         self = await ProcessedTrackPoint.processedTrackpoints(from: trackpoints)
     }
+
+    private static let dateFmt: DateFormatter = {
+        let dateFormatter = DateFormatter()
+        dateFormatter.dateFormat = "yyyy-MM-dd HH:mm:ss.SSSS ZZZZ"
+        return dateFormatter
+    }()
     
     private static func readRecordFrom(csvLine: String) -> TrackPoint? {
         let fields = csvLine.components(separatedBy: "\t")
         guard fields.count == 4 else { return nil }
-        guard let date = Formatters.date.date(from: fields[0]) else { return nil }
+        guard let date = dateFmt.date(from: fields[0]) else { return nil }
         guard let latitude = Double(fields[1]) else { return nil }
         guard let longitude = Double(fields[2]) else { return nil }
         guard let altitude = Double(fields[3]) else { return nil }

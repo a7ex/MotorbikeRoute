@@ -19,6 +19,7 @@
 		FA664BF92AE52249009A707C /* MenuCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA664BF82AE52249009A707C /* MenuCommands.swift */; };
 		FA858BAD2AB9E12500293596 /* FunctionTimer.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA858BAC2AB9E12500293596 /* FunctionTimer.swift */; };
 		FA89836F2AEC5442003BA8D2 /* Track.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA89836E2AEC5442003BA8D2 /* Track.swift */; };
+		FA95B9342B06377500698099 /* InspectorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA95B9332B06377500698099 /* InspectorView.swift */; };
 		FABB80ED2AEDB10F00B1CFC2 /* ProcessedTrackPoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = FABB80EC2AEDB10F00B1CFC2 /* ProcessedTrackPoint.swift */; };
 		FABB80EF2AEDB64D00B1CFC2 /* CSVDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = FABB80EE2AEDB64D00B1CFC2 /* CSVDocument.swift */; };
 		FABFAADB2A9E44EE00556D25 /* TrackedRouteModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = FABFAADA2A9E44EE00556D25 /* TrackedRouteModel.swift */; };
@@ -71,6 +72,7 @@
 		FA664BF82AE52249009A707C /* MenuCommands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuCommands.swift; sourceTree = "<group>"; };
 		FA858BAC2AB9E12500293596 /* FunctionTimer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FunctionTimer.swift; sourceTree = "<group>"; };
 		FA89836E2AEC5442003BA8D2 /* Track.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Track.swift; sourceTree = "<group>"; };
+		FA95B9332B06377500698099 /* InspectorView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = InspectorView.swift; sourceTree = "<group>"; };
 		FABB80EC2AEDB10F00B1CFC2 /* ProcessedTrackPoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessedTrackPoint.swift; sourceTree = "<group>"; };
 		FABB80EE2AEDB64D00B1CFC2 /* CSVDocument.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CSVDocument.swift; sourceTree = "<group>"; };
 		FABFAADA2A9E44EE00556D25 /* TrackedRouteModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackedRouteModel.swift; sourceTree = "<group>"; };
@@ -219,6 +221,7 @@
 		FAFE96F32AF283F100D9E063 /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				FA95B9332B06377500698099 /* InspectorView.swift */,
 				FA28D0702A9B6FBA006A8AB3 /* TrackedRoute.swift */,
 				FA2693672AEE8F760068DB25 /* TrackedRouteMapView.swift */,
 				FAFE96F12AF283E700D9E063 /* RouteStatisticsView.swift */,
@@ -354,7 +357,7 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 1500;
-				LastUpgradeCheck = 1500;
+				LastUpgradeCheck = 1530;
 				TargetAttributes = {
 					FAC06D1F2A9B5747002B70F2 = {
 						CreatedOnToolsVersion = 15.0;
@@ -421,6 +424,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FA95B9342B06377500698099 /* InspectorView.swift in Sources */,
 				FAC06D262A9B5747002B70F2 /* ContentView.swift in Sources */,
 				FABB80EF2AEDB64D00B1CFC2 /* CSVDocument.swift in Sources */,
 				FABB80ED2AEDB10F00B1CFC2 /* ProcessedTrackPoint.swift in Sources */,
@@ -515,6 +519,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
@@ -576,6 +581,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -602,10 +608,13 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO;
 				CODE_SIGN_ENTITLEMENTS = MotorbikeRoute/MotorbikeRoute.entitlements;
-				CODE_SIGN_STYLE = Automatic;
+				CODE_SIGN_STYLE = Manual;
 				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_ASSET_PATHS = "\"MotorbikeRoute/Preview Content\"";
-				DEVELOPMENT_TEAM = GNGL9A39VR;
+				DEVELOPMENT_TEAM = "";
+				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = GNGL9A39VR;
+				"DEVELOPMENT_TEAM[sdk=macosx*]" = "";
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -635,9 +644,13 @@
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.farbflash.MotorbikeRoute;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = MotorbikeRoute_iOS_DEV;
+				"PROVISIONING_PROFILE_SPECIFIER[sdk=macosx*]" = "";
 				SDKROOT = auto;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
 				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = complete;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -650,10 +663,12 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO;
 				CODE_SIGN_ENTITLEMENTS = MotorbikeRoute/MotorbikeRoute.entitlements;
-				CODE_SIGN_STYLE = Automatic;
+				CODE_SIGN_STYLE = Manual;
 				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_ASSET_PATHS = "\"MotorbikeRoute/Preview Content\"";
-				DEVELOPMENT_TEAM = GNGL9A39VR;
+				DEVELOPMENT_TEAM = "";
+				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = GNGL9A39VR;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -683,9 +698,12 @@
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.farbflash.MotorbikeRoute;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = MotorbikeRoute_AppStore;
 				SDKROOT = auto;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
 				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = complete;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -698,6 +716,7 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = GNGL9A39VR;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -721,6 +740,7 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = GNGL9A39VR;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -743,6 +763,7 @@
 				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = GNGL9A39VR;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -765,6 +786,7 @@
 				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = GNGL9A39VR;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;

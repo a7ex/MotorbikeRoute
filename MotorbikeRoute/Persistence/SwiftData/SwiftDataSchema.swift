@@ -8,19 +8,19 @@
 import SwiftData
 
 struct MotorbikeRouteMigrationPlan: SchemaMigrationPlan {
-    static var schemas: [VersionedSchema.Type] = [
+    static let schemas: [VersionedSchema.Type] = [
         MotorbikeRouteVersionedSchema.self,
     ]
 
-    static var stages: [MigrationStage] = [
+    static let stages: [MigrationStage] = [
         // Stages of migration between VersionedSchema, if required.
     ]
 }
 
 struct MotorbikeRouteVersionedSchema: VersionedSchema {
-    static var versionIdentifier = Schema.Version(1, 0, 0)
+    static let versionIdentifier = Schema.Version(1, 0, 0)
 
-    static var models: [any PersistentModel.Type] = [
+    static let models: [any PersistentModel.Type] = [
         TrackPoint.self
     ]
 }

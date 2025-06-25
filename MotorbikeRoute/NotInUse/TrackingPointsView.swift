@@ -17,51 +17,51 @@ struct TrackingPointsView: View {
     @State private var alertText = "An error occurred"
     
     var body: some View {
-            List {
-                ForEach(trackPoints) { item in
-                    NavigationLink {
-                        Text("Item at \(item.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))")
-                    } label: {
-                        Text(item.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))
-                    }
+        List {
+            ForEach(trackPoints) { item in
+                NavigationLink {
+                    Text("Item at \(item.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))")
+                } label: {
+                    Text(item.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))
                 }
-                .onDelete(perform: deleteItems)
             }
-            .toolbar {
-#if os(iOS)
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    EditButton()
-                }
-#endif
-                ToolbarItem {
-                    Button(action: clearAll) {
-                        Label("Clear all", systemImage: "minus.circle.fill")
-                    }
-                }
-                ToolbarItem {
-                    Button(action: exportTrackpoints) {
-                        Label("Export", systemImage: "square.and.arrow.up")
-                    }
-                }
-                ToolbarItem {
-                    Button {
-                        showImporter = true
-                    } label: {
-                        Label("Import",
-                              systemImage: "square.and.arrow.down")
-                    }
-                }
+            .onDelete(perform: deleteItems)
         }
-            .fileImporter(isPresented: $showImporter, allowedContentTypes: [.text]) { result in
-                if case let .success(filepath) = result {
-                    importTrackpoints(from: filepath)
+        .toolbar {
+#if os(iOS)
+            ToolbarItem(placement: .navigationBarTrailing) {
+                EditButton()
+            }
+#endif
+            ToolbarItem {
+                Button(action: clearAll) {
+                    Label("Clear all", systemImage: "minus.circle.fill")
                 }
             }
-            .alert(isPresented: $showAlert, content: {
-                Alert(title: Text(alertText))
-            })
+            ToolbarItem {
+                Button(action: exportTrackpoints) {
+                    Label("Export", systemImage: "square.and.arrow.up")
+                }
+            }
+            ToolbarItem {
+                Button {
+                    showImporter = true
+                } label: {
+                    Label("Import",
+                          systemImage: "square.and.arrow.down")
+                }
+            }
+        }
+        .fileImporter(isPresented: $showImporter, allowedContentTypes: [.text]) { result in
+            if case let .success(filepath) = result {
+                importTrackpoints(from: filepath)
+            }
+        }
+        .alert(isPresented: $showAlert, content: {
+            Alert(title: Text(alertText))
+        })
     }
-
+    
     private func clearAll() {
         for trackpoint in trackPoints {
             modelContext.delete(trackpoint)
@@ -69,15 +69,14 @@ struct TrackingPointsView: View {
     }
     
     private func exportTrackpoints() {
-        var exportString = ""
-        for trackpoint in trackPoints {
-            exportString += "\(Formatters.date.string(from: trackpoint.timestamp))\t\(trackpoint.latitude)\t\(trackpoint.longitude)\t\(trackpoint.altitude)\n"
-        }
+        let exportString = trackPoints.exportString
 #if os(iOS)
-        let avActivityViewController = UIActivityViewController(activityItems: [exportString], applicationActivities: nil)
-        
-        if let scene = UIApplication.shared.connectedScenes.first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene {
-            scene.keyWindow?.rootViewController?.present(avActivityViewController, animated: true)
+        DispatchQueue.main.async {
+            let avActivityViewController = UIActivityViewController(activityItems: [exportString], applicationActivities: nil)
+            
+            if let scene = UIApplication.shared.connectedScenes.first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene {
+                scene.keyWindow?.rootViewController?.present(avActivityViewController, animated: true)
+            }
         }
 #endif
     }
@@ -119,6 +118,16 @@ struct TrackingPointsView: View {
                 modelContext.delete(trackPoints[index])
             }
         }
+    }
+}
+
+extension Array where Element == TrackPoint {
+    var exportString: String {
+        var exportString = ""
+        for trackpoint in self {
+            exportString += "\(Formatters.date.string(from: trackpoint.timestamp))\t\(trackpoint.latitude)\t\(trackpoint.longitude)\t\(trackpoint.altitude)\n"
+        }
+        return exportString
     }
 }
 

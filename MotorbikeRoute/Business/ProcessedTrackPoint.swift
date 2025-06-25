@@ -14,7 +14,7 @@ import Combine
 // the speed, calculated from the previous and the next point
 // and the label, which will be displayed at this trackpoint on the map
 //
-struct ProcessedTrackPoint: Identifiable, Equatable, Hashable {
+struct ProcessedTrackPoint: Identifiable, Equatable, Hashable, Sendable {
     let id = UUID().uuidString
     let trackPoint: TrackPoint
     let coord: CLLocationCoordinate2D

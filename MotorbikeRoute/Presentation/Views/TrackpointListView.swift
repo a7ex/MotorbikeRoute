@@ -19,6 +19,12 @@ struct TrackpointListView: View {
                 List(model.currentTrackpoints, id: \.self, selection: $model.currentTrackpoint) { item in
                     Text("\(Formatters.time.string(from: item.trackPoint.timestamp)) \(item.speed) km/h")
                         .id(item.id)
+//                        .onSubmit() {
+//                            model.updateSliderPosition()
+//                        }
+//                        .onTapGesture(perform: {
+//                            model.updateSliderPosition()
+//                        })
                 }
                 .onChange(of: model.currentTrackpoint) {
                     if let trackPoint = model.currentTrackpoint {
@@ -27,5 +33,10 @@ struct TrackpointListView: View {
                 }
             }
         }
+//        .toolbar {
+//            ToolbarItem { 
+//                EditButton()
+//            }
+//        }
     }
 }

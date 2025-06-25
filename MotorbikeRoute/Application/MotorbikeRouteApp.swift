@@ -15,9 +15,11 @@ struct MotorbikeRouteApp: App {
         DocumentGroup(editing: .itemDocument, migrationPlan: MotorbikeRouteMigrationPlan.self) {
              TrackedRoute()
         }
+        #if os(macOS)
         .commands {
             MenuCommands()
         }
+        #endif
     }
 }
 
