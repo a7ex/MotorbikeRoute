@@ -3,41 +3,8 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 56;
+	objectVersion = 70;
 	objects = {
-
-/* Begin PBXBuildFile section */
-		FA12CE902AF65E6A00700347 /* TrackpointListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA12CE8F2AF65E6A00700347 /* TrackpointListView.swift */; };
-		FA12CE922AF65E7500700347 /* Formatters.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA12CE912AF65E7500700347 /* Formatters.swift */; };
-		FA2693682AEE8F760068DB25 /* TrackedRouteMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA2693672AEE8F760068DB25 /* TrackedRouteMapView.swift */; };
-		FA28D0692A9B6F94006A8AB3 /* MainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA28D0682A9B6F94006A8AB3 /* MainView.swift */; };
-		FA28D06B2A9B6F99006A8AB3 /* TrackingPointsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA28D06A2A9B6F99006A8AB3 /* TrackingPointsView.swift */; };
-		FA28D06D2A9B6FAA006A8AB3 /* LocationTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA28D06C2A9B6FAA006A8AB3 /* LocationTracker.swift */; };
-		FA28D06F2A9B6FAF006A8AB3 /* LocationObserver.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA28D06E2A9B6FAF006A8AB3 /* LocationObserver.swift */; };
-		FA28D0712A9B6FBA006A8AB3 /* TrackedRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA28D0702A9B6FBA006A8AB3 /* TrackedRoute.swift */; };
-		FA62B3122A9F7ED1005E74EE /* TrackedPoints.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA62B3112A9F7ED1005E74EE /* TrackedPoints.swift */; };
-		FA664BF92AE52249009A707C /* MenuCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA664BF82AE52249009A707C /* MenuCommands.swift */; };
-		FA858BAD2AB9E12500293596 /* FunctionTimer.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA858BAC2AB9E12500293596 /* FunctionTimer.swift */; };
-		FA89836F2AEC5442003BA8D2 /* Track.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA89836E2AEC5442003BA8D2 /* Track.swift */; };
-		FABB80ED2AEDB10F00B1CFC2 /* ProcessedTrackPoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = FABB80EC2AEDB10F00B1CFC2 /* ProcessedTrackPoint.swift */; };
-		FABB80EF2AEDB64D00B1CFC2 /* CSVDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = FABB80EE2AEDB64D00B1CFC2 /* CSVDocument.swift */; };
-		FABFAADB2A9E44EE00556D25 /* TrackedRouteModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = FABFAADA2A9E44EE00556D25 /* TrackedRouteModel.swift */; };
-		FABFAADD2A9E818200556D25 /* PlaygroundView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FABFAADC2A9E818200556D25 /* PlaygroundView.swift */; };
-		FAC06D242A9B5747002B70F2 /* MotorbikeRouteApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAC06D232A9B5747002B70F2 /* MotorbikeRouteApp.swift */; };
-		FAC06D262A9B5747002B70F2 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAC06D252A9B5747002B70F2 /* ContentView.swift */; };
-		FAC06D282A9B5747002B70F2 /* TrackPoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAC06D272A9B5747002B70F2 /* TrackPoint.swift */; };
-		FAC06D2A2A9B5749002B70F2 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = FAC06D292A9B5749002B70F2 /* Assets.xcassets */; };
-		FAC06D2F2A9B5749002B70F2 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = FAC06D2E2A9B5749002B70F2 /* Preview Assets.xcassets */; };
-		FAC06D392A9B5749002B70F2 /* MotorbikeRouteTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAC06D382A9B5749002B70F2 /* MotorbikeRouteTests.swift */; };
-		FAC06D432A9B5749002B70F2 /* MotorbikeRouteUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAC06D422A9B5749002B70F2 /* MotorbikeRouteUITests.swift */; };
-		FAC06D452A9B5749002B70F2 /* MotorbikeRouteUITestsLaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAC06D442A9B5749002B70F2 /* MotorbikeRouteUITestsLaunchTests.swift */; };
-		FADD357D2AD1669B00169E1B /* TrackedRouteModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FADD357C2AD1669B00169E1B /* TrackedRouteModelTests.swift */; };
-		FADD357F2AD1671E00169E1B /* Route.csv in Resources */ = {isa = PBXBuildFile; fileRef = FADD357E2AD1671E00169E1B /* Route.csv */; };
-		FADD35812AD1689200169E1B /* TrackPoint+CSV.swift in Sources */ = {isa = PBXBuildFile; fileRef = FADD35802AD1689200169E1B /* TrackPoint+CSV.swift */; };
-		FAFAC7572AF39F9D00AA9628 /* ConditionalModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAFAC7562AF39F9D00AA9628 /* ConditionalModifier.swift */; };
-		FAFE96F22AF283E700D9E063 /* RouteStatisticsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAFE96F12AF283E700D9E063 /* RouteStatisticsView.swift */; };
-		FAFE96FC2AF2859400D9E063 /* SwiftDataSchema.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAFE96FB2AF2859400D9E063 /* SwiftDataSchema.swift */; };
-/* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
 		FAC06D352A9B5749002B70F2 /* PBXContainerItemProxy */ = {
@@ -57,43 +24,29 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		FA12CE8F2AF65E6A00700347 /* TrackpointListView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TrackpointListView.swift; sourceTree = "<group>"; };
-		FA12CE912AF65E7500700347 /* Formatters.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Formatters.swift; sourceTree = "<group>"; };
-		FA2693672AEE8F760068DB25 /* TrackedRouteMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackedRouteMapView.swift; sourceTree = "<group>"; };
-		FA28D0682A9B6F94006A8AB3 /* MainView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainView.swift; sourceTree = "<group>"; };
-		FA28D06A2A9B6F99006A8AB3 /* TrackingPointsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackingPointsView.swift; sourceTree = "<group>"; };
-		FA28D06C2A9B6FAA006A8AB3 /* LocationTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationTracker.swift; sourceTree = "<group>"; };
-		FA28D06E2A9B6FAF006A8AB3 /* LocationObserver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationObserver.swift; sourceTree = "<group>"; };
-		FA28D0702A9B6FBA006A8AB3 /* TrackedRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackedRoute.swift; sourceTree = "<group>"; };
-		FA62B3112A9F7ED1005E74EE /* TrackedPoints.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackedPoints.swift; sourceTree = "<group>"; };
-		FA664BF62AE4FB66009A707C /* UnitTests.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = UnitTests.xctestplan; sourceTree = SOURCE_ROOT; };
-		FA664BF72AE4FC27009A707C /* UITests.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = UITests.xctestplan; sourceTree = SOURCE_ROOT; };
-		FA664BF82AE52249009A707C /* MenuCommands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuCommands.swift; sourceTree = "<group>"; };
-		FA858BAC2AB9E12500293596 /* FunctionTimer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FunctionTimer.swift; sourceTree = "<group>"; };
-		FA89836E2AEC5442003BA8D2 /* Track.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Track.swift; sourceTree = "<group>"; };
-		FABB80EC2AEDB10F00B1CFC2 /* ProcessedTrackPoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessedTrackPoint.swift; sourceTree = "<group>"; };
-		FABB80EE2AEDB64D00B1CFC2 /* CSVDocument.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CSVDocument.swift; sourceTree = "<group>"; };
-		FABFAADA2A9E44EE00556D25 /* TrackedRouteModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackedRouteModel.swift; sourceTree = "<group>"; };
-		FABFAADC2A9E818200556D25 /* PlaygroundView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaygroundView.swift; sourceTree = "<group>"; };
+		FAB2298C2E6C41F70082544D /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		FAB2298D2E6C42180082544D /* .gitignore */ = {isa = PBXFileReference; lastKnownFileType = text; path = .gitignore; sourceTree = "<group>"; };
+		FAB2298E2E6C42290082544D /* LICENSE */ = {isa = PBXFileReference; lastKnownFileType = text; path = LICENSE; sourceTree = "<group>"; };
 		FAC06D202A9B5747002B70F2 /* MotorbikeRoute.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MotorbikeRoute.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		FAC06D232A9B5747002B70F2 /* MotorbikeRouteApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MotorbikeRouteApp.swift; sourceTree = "<group>"; };
-		FAC06D252A9B5747002B70F2 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
-		FAC06D272A9B5747002B70F2 /* TrackPoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackPoint.swift; sourceTree = "<group>"; };
-		FAC06D292A9B5749002B70F2 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		FAC06D2B2A9B5749002B70F2 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		FAC06D2E2A9B5749002B70F2 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		FAC06D342A9B5749002B70F2 /* MotorbikeRouteTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MotorbikeRouteTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		FAC06D382A9B5749002B70F2 /* MotorbikeRouteTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MotorbikeRouteTests.swift; sourceTree = "<group>"; };
 		FAC06D3E2A9B5749002B70F2 /* MotorbikeRouteUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MotorbikeRouteUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		FAC06D422A9B5749002B70F2 /* MotorbikeRouteUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MotorbikeRouteUITests.swift; sourceTree = "<group>"; };
-		FAC06D442A9B5749002B70F2 /* MotorbikeRouteUITestsLaunchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MotorbikeRouteUITestsLaunchTests.swift; sourceTree = "<group>"; };
-		FADD357C2AD1669B00169E1B /* TrackedRouteModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackedRouteModelTests.swift; sourceTree = "<group>"; };
-		FADD357E2AD1671E00169E1B /* Route.csv */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = Route.csv; sourceTree = "<group>"; };
-		FADD35802AD1689200169E1B /* TrackPoint+CSV.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TrackPoint+CSV.swift"; sourceTree = "<group>"; };
-		FAFAC7562AF39F9D00AA9628 /* ConditionalModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConditionalModifier.swift; sourceTree = "<group>"; };
-		FAFE96F12AF283E700D9E063 /* RouteStatisticsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouteStatisticsView.swift; sourceTree = "<group>"; };
-		FAFE96FB2AF2859400D9E063 /* SwiftDataSchema.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwiftDataSchema.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		FAB229D52E6C44B30082544D /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = FAC06D1F2A9B5747002B70F2 /* MotorbikeRoute */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		FAB229802E6C41AB0082544D /* MotorbikeRouteTests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = MotorbikeRouteTests; sourceTree = "<group>"; };
+		FAB229862E6C41B00082544D /* MotorbikeRouteUITests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = MotorbikeRouteUITests; sourceTree = "<group>"; };
+		FAB229B92E6C42D70082544D /* MotorbikeRoute */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (FAB229D52E6C44B30082544D /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = MotorbikeRoute; sourceTree = "<group>"; };
+/* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		FAC06D1D2A9B5747002B70F2 /* Frameworks */ = {
@@ -123,10 +76,13 @@
 		FAC06D172A9B5747002B70F2 = {
 			isa = PBXGroup;
 			children = (
-				FAC06D222A9B5747002B70F2 /* MotorbikeRoute */,
-				FAC06D372A9B5749002B70F2 /* MotorbikeRouteTests */,
-				FAC06D412A9B5749002B70F2 /* MotorbikeRouteUITests */,
+				FAB229B92E6C42D70082544D /* MotorbikeRoute */,
+				FAB229802E6C41AB0082544D /* MotorbikeRouteTests */,
+				FAB229862E6C41B00082544D /* MotorbikeRouteUITests */,
 				FAC06D212A9B5747002B70F2 /* Products */,
+				FAB2298C2E6C41F70082544D /* README.md */,
+				FAB2298D2E6C42180082544D /* .gitignore */,
+				FAB2298E2E6C42290082544D /* LICENSE */,
 			);
 			sourceTree = "<group>";
 		};
@@ -138,156 +94,6 @@
 				FAC06D3E2A9B5749002B70F2 /* MotorbikeRouteUITests.xctest */,
 			);
 			name = Products;
-			sourceTree = "<group>";
-		};
-		FAC06D222A9B5747002B70F2 /* MotorbikeRoute */ = {
-			isa = PBXGroup;
-			children = (
-				FAFE96F42AF283FB00D9E063 /* Application */,
-				FAFE96F52AF2840900D9E063 /* Presentation */,
-				FAFE96F62AF2842100D9E063 /* Business */,
-				FAFE96F82AF2847B00D9E063 /* Persistence */,
-				FADD357B2AD165E900169E1B /* Helper */,
-				FAFE96FA2AF2852700D9E063 /* SupportingFiles */,
-				FADD35792AD1653F00169E1B /* NotInUse */,
-			);
-			path = MotorbikeRoute;
-			sourceTree = "<group>";
-		};
-		FAC06D2D2A9B5749002B70F2 /* Preview Content */ = {
-			isa = PBXGroup;
-			children = (
-				FAC06D2E2A9B5749002B70F2 /* Preview Assets.xcassets */,
-			);
-			path = "Preview Content";
-			sourceTree = "<group>";
-		};
-		FAC06D372A9B5749002B70F2 /* MotorbikeRouteTests */ = {
-			isa = PBXGroup;
-			children = (
-				FAC06D382A9B5749002B70F2 /* MotorbikeRouteTests.swift */,
-				FA664BF62AE4FB66009A707C /* UnitTests.xctestplan */,
-				FADD357C2AD1669B00169E1B /* TrackedRouteModelTests.swift */,
-				FADD357E2AD1671E00169E1B /* Route.csv */,
-			);
-			path = MotorbikeRouteTests;
-			sourceTree = "<group>";
-		};
-		FAC06D412A9B5749002B70F2 /* MotorbikeRouteUITests */ = {
-			isa = PBXGroup;
-			children = (
-				FA664BF72AE4FC27009A707C /* UITests.xctestplan */,
-				FAC06D422A9B5749002B70F2 /* MotorbikeRouteUITests.swift */,
-				FAC06D442A9B5749002B70F2 /* MotorbikeRouteUITestsLaunchTests.swift */,
-			);
-			path = MotorbikeRouteUITests;
-			sourceTree = "<group>";
-		};
-		FADD35792AD1653F00169E1B /* NotInUse */ = {
-			isa = PBXGroup;
-			children = (
-				FA89836E2AEC5442003BA8D2 /* Track.swift */,
-				FA62B3112A9F7ED1005E74EE /* TrackedPoints.swift */,
-				FAC06D252A9B5747002B70F2 /* ContentView.swift */,
-				FA28D0682A9B6F94006A8AB3 /* MainView.swift */,
-				FA28D06A2A9B6F99006A8AB3 /* TrackingPointsView.swift */,
-				FAFAC7562AF39F9D00AA9628 /* ConditionalModifier.swift */,
-			);
-			path = NotInUse;
-			sourceTree = "<group>";
-		};
-		FADD357A2AD1659000169E1B /* LocationTracking */ = {
-			isa = PBXGroup;
-			children = (
-				FA28D06C2A9B6FAA006A8AB3 /* LocationTracker.swift */,
-				FA28D06E2A9B6FAF006A8AB3 /* LocationObserver.swift */,
-			);
-			path = LocationTracking;
-			sourceTree = "<group>";
-		};
-		FADD357B2AD165E900169E1B /* Helper */ = {
-			isa = PBXGroup;
-			children = (
-				FA12CE912AF65E7500700347 /* Formatters.swift */,
-				FABFAADC2A9E818200556D25 /* PlaygroundView.swift */,
-				FADD35802AD1689200169E1B /* TrackPoint+CSV.swift */,
-				FA858BAC2AB9E12500293596 /* FunctionTimer.swift */,
-			);
-			path = Helper;
-			sourceTree = "<group>";
-		};
-		FAFE96F32AF283F100D9E063 /* Views */ = {
-			isa = PBXGroup;
-			children = (
-				FA28D0702A9B6FBA006A8AB3 /* TrackedRoute.swift */,
-				FA2693672AEE8F760068DB25 /* TrackedRouteMapView.swift */,
-				FAFE96F12AF283E700D9E063 /* RouteStatisticsView.swift */,
-				FA12CE8F2AF65E6A00700347 /* TrackpointListView.swift */,
-			);
-			path = Views;
-			sourceTree = "<group>";
-		};
-		FAFE96F42AF283FB00D9E063 /* Application */ = {
-			isa = PBXGroup;
-			children = (
-				FAC06D232A9B5747002B70F2 /* MotorbikeRouteApp.swift */,
-				FAFE96F92AF284D800D9E063 /* Resources */,
-				FA664BF82AE52249009A707C /* MenuCommands.swift */,
-				FABB80EE2AEDB64D00B1CFC2 /* CSVDocument.swift */,
-			);
-			path = Application;
-			sourceTree = "<group>";
-		};
-		FAFE96F52AF2840900D9E063 /* Presentation */ = {
-			isa = PBXGroup;
-			children = (
-				FAFE96F32AF283F100D9E063 /* Views */,
-			);
-			path = Presentation;
-			sourceTree = "<group>";
-		};
-		FAFE96F62AF2842100D9E063 /* Business */ = {
-			isa = PBXGroup;
-			children = (
-				FABFAADA2A9E44EE00556D25 /* TrackedRouteModel.swift */,
-				FABB80EC2AEDB10F00B1CFC2 /* ProcessedTrackPoint.swift */,
-				FADD357A2AD1659000169E1B /* LocationTracking */,
-			);
-			path = Business;
-			sourceTree = "<group>";
-		};
-		FAFE96F72AF2846F00D9E063 /* SwiftData */ = {
-			isa = PBXGroup;
-			children = (
-				FAC06D272A9B5747002B70F2 /* TrackPoint.swift */,
-				FAFE96FB2AF2859400D9E063 /* SwiftDataSchema.swift */,
-			);
-			path = SwiftData;
-			sourceTree = "<group>";
-		};
-		FAFE96F82AF2847B00D9E063 /* Persistence */ = {
-			isa = PBXGroup;
-			children = (
-				FAFE96F72AF2846F00D9E063 /* SwiftData */,
-			);
-			path = Persistence;
-			sourceTree = "<group>";
-		};
-		FAFE96F92AF284D800D9E063 /* Resources */ = {
-			isa = PBXGroup;
-			children = (
-				FAC06D292A9B5749002B70F2 /* Assets.xcassets */,
-			);
-			path = Resources;
-			sourceTree = "<group>";
-		};
-		FAFE96FA2AF2852700D9E063 /* SupportingFiles */ = {
-			isa = PBXGroup;
-			children = (
-				FAC06D2B2A9B5749002B70F2 /* Info.plist */,
-				FAC06D2D2A9B5749002B70F2 /* Preview Content */,
-			);
-			name = SupportingFiles;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -304,6 +110,9 @@
 			buildRules = (
 			);
 			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				FAB229B92E6C42D70082544D /* MotorbikeRoute */,
 			);
 			name = MotorbikeRoute;
 			productName = MotorbikeRoute;
@@ -323,6 +132,9 @@
 			dependencies = (
 				FAC06D362A9B5749002B70F2 /* PBXTargetDependency */,
 			);
+			fileSystemSynchronizedGroups = (
+				FAB229802E6C41AB0082544D /* MotorbikeRouteTests */,
+			);
 			name = MotorbikeRouteTests;
 			productName = MotorbikeRouteTests;
 			productReference = FAC06D342A9B5749002B70F2 /* MotorbikeRouteTests.xctest */;
@@ -340,6 +152,9 @@
 			);
 			dependencies = (
 				FAC06D402A9B5749002B70F2 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				FAB229862E6C41B00082544D /* MotorbikeRouteUITests */,
 			);
 			name = MotorbikeRouteUITests;
 			productName = MotorbikeRouteUITests;
@@ -394,8 +209,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				FAC06D2F2A9B5749002B70F2 /* Preview Assets.xcassets in Resources */,
-				FAC06D2A2A9B5749002B70F2 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -403,7 +216,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				FADD357F2AD1671E00169E1B /* Route.csv in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -421,29 +233,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				FAC06D262A9B5747002B70F2 /* ContentView.swift in Sources */,
-				FABB80EF2AEDB64D00B1CFC2 /* CSVDocument.swift in Sources */,
-				FABB80ED2AEDB10F00B1CFC2 /* ProcessedTrackPoint.swift in Sources */,
-				FA858BAD2AB9E12500293596 /* FunctionTimer.swift in Sources */,
-				FABFAADD2A9E818200556D25 /* PlaygroundView.swift in Sources */,
-				FA2693682AEE8F760068DB25 /* TrackedRouteMapView.swift in Sources */,
-				FAFE96F22AF283E700D9E063 /* RouteStatisticsView.swift in Sources */,
-				FA28D06B2A9B6F99006A8AB3 /* TrackingPointsView.swift in Sources */,
-				FA12CE922AF65E7500700347 /* Formatters.swift in Sources */,
-				FAFE96FC2AF2859400D9E063 /* SwiftDataSchema.swift in Sources */,
-				FA28D0712A9B6FBA006A8AB3 /* TrackedRoute.swift in Sources */,
-				FAFAC7572AF39F9D00AA9628 /* ConditionalModifier.swift in Sources */,
-				FA28D0692A9B6F94006A8AB3 /* MainView.swift in Sources */,
-				FA664BF92AE52249009A707C /* MenuCommands.swift in Sources */,
-				FADD35812AD1689200169E1B /* TrackPoint+CSV.swift in Sources */,
-				FA62B3122A9F7ED1005E74EE /* TrackedPoints.swift in Sources */,
-				FAC06D282A9B5747002B70F2 /* TrackPoint.swift in Sources */,
-				FA89836F2AEC5442003BA8D2 /* Track.swift in Sources */,
-				FA28D06F2A9B6FAF006A8AB3 /* LocationObserver.swift in Sources */,
-				FAC06D242A9B5747002B70F2 /* MotorbikeRouteApp.swift in Sources */,
-				FA28D06D2A9B6FAA006A8AB3 /* LocationTracker.swift in Sources */,
-				FABFAADB2A9E44EE00556D25 /* TrackedRouteModel.swift in Sources */,
-				FA12CE902AF65E6A00700347 /* TrackpointListView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -451,8 +240,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				FADD357D2AD1669B00169E1B /* TrackedRouteModelTests.swift in Sources */,
-				FAC06D392A9B5749002B70F2 /* MotorbikeRouteTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -460,8 +247,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				FAC06D432A9B5749002B70F2 /* MotorbikeRouteUITests.swift in Sources */,
-				FAC06D452A9B5749002B70F2 /* MotorbikeRouteUITestsLaunchTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -694,7 +479,6 @@
 		FAC06D4C2A9B5749002B70F2 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
@@ -717,7 +501,6 @@
 		FAC06D4D2A9B5749002B70F2 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
@@ -740,7 +523,6 @@
 		FAC06D4F2A9B5749002B70F2 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = GNGL9A39VR;
@@ -762,7 +544,6 @@
 		FAC06D502A9B5749002B70F2 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = GNGL9A39VR;

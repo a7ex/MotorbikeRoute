@@ -29,11 +29,11 @@
       shouldUseLaunchSchemeArgsEnv = "YES">
       <TestPlans>
          <TestPlanReference
-            reference = "container:AllTests.xctestplan"
+            reference = "container:MotorbikeRouteTests/UnitTests.xctestplan"
             default = "YES">
          </TestPlanReference>
          <TestPlanReference
-            reference = "container:UITests.xctestplan">
+            reference = "container:MotorbikeRouteUITests/UITests.xctestplan">
          </TestPlanReference>
       </TestPlans>
       <Testables>
