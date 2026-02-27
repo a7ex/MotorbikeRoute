@@ -9,6 +9,7 @@ import Foundation
 import Combine
 import MapKit
 
+@MainActor
 final class TrackedRouteModel: ObservableObject {
     
     struct SubTrack: Identifiable, Hashable {
