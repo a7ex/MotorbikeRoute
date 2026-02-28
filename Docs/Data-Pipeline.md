@@ -25,6 +25,17 @@
 - Detect short and long stops.
 - Split tour into meaningful sections (e.g., traffic stop vs gas break).
 - Keep data compact and practical for visualization/replay.
+- Preserve subsecond timing fidelity because speed calculations depend on it.
+
+## Playback axis mapping constraints
+- Playback and slider behavior depend on the route time axis orientation.
+- Today this is implemented with a north-up assumption.
+- Mapping is not just cosmetic: slider direction and bike icon direction must stay aligned so drag direction matches marker motion.
+- Long-term target is screen-space orientation (compare projected start/end points), independent of cardinal direction.
+
+## Performance and energy constraints
+- The app should assume large route datasets and avoid avoidable allocations or repeated full-array passes in hot paths.
+- Record mode on iPhone should favor defensive, low-overhead processing to reduce battery drain.
 
 ## Known tradeoffs
 - Aggressive compaction can alter exact point counts.

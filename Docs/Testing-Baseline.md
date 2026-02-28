@@ -7,6 +7,7 @@
 - Protect the workhorse route processing path before refactoring.
 - Ensure CSV behavior is deterministic and strict.
 - Validate key `TrackedRouteModel` transitions.
+- Keep direction-sensitive slider behavior and bike icon direction stable.
 
 ## Covered areas
 - `ProcessedTrackPoint`:
@@ -25,3 +26,6 @@
   - Use `first`, `dropFirst().first`, `#require` over direct `[index]` access.
 - Prefer behavior assertions over hardcoded point counts in compaction-heavy paths.
 - Keep synthetic fixtures small, deterministic, and timestamp-stable.
+- Add explicit tests for direction-axis invariants:
+  - left-to-right time axis -> normal slider + `motorbikeLTR`
+  - right-to-left time axis -> inverted slider + `motorbikeRTL`

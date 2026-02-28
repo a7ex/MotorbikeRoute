@@ -12,12 +12,13 @@ Privacy-first personal app for tracking and replaying motorbike routes.
 - Tests are written with Swift Testing in `MotorbikeRouteTests`.
 
 ## Docs
-- [Docs index](Docs/README.md)
 - [Project overview](Docs/Project-Overview.md)
 - [Architecture](Docs/Architecture.md)
 - [Data pipeline](Docs/Data-Pipeline.md)
 - [Testing baseline](Docs/Testing-Baseline.md)
 - [Refactor roadmap](Docs/Refactor-Roadmap.md)
+
+Direction-sensitive slider/icon behavior and performance constraints are documented in the files above and should be treated as refactor guardrails.
 
 ## Current status snapshot
 - Legacy `NotInUse/` code was removed.
