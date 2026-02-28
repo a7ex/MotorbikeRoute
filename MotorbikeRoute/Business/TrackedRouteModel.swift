@@ -171,33 +171,6 @@ final class TrackedRouteModel: ObservableObject {
         filteredTrackPoints = allTrackPoints
     }
     
-    /// This method shall be called, whenever the visible region on the map is updated
-    /// It will then filter the array of trackpoints to the visible trackPoints
-    /// and calculate average speed, time, etc and update the infoText, which can be displayd at the bottom of the map.
-    /// The calculation will be delayed, so that panning and scaling the map will not be interrupted by the costly calculations.
-    /// Instead the calculations will only happen, if the panning and scaling action stops for 1.5 seconds
-    /// Then the data of this model will be updated.
-    ///
-    /// - Parameter visibleRegion: current visible region on the map
-    func recalculateRegion(for visibleRegion: MKCoordinateRegion) {
-        // On iPad this can be called repeatedly without region changes.
-        if visibleRegion.center.latitude == lastVisibleRegion?.center.latitude,
-           visibleRegion.center.longitude == lastVisibleRegion?.center.longitude,
-           visibleRegion.span.longitudeDelta == lastVisibleRegion?.span.longitudeDelta,
-           visibleRegion.span.latitudeDelta == lastVisibleRegion?.span.latitudeDelta {
-            return
-        }
-        lastVisibleRegion = visibleRegion
-        // end iPad Hack
-        
-        infoText = FileConstants.busy
-        isCalculating = true
-        timer?.invalidate()
-        timer = Timer.scheduledTimer(withTimeInterval: 1.5, repeats: false) { [weak self] timer in
-            self?.calculateVisibleTrack(for: visibleRegion)
-        }
-    }
-    
     var numberOfTrackPoints: Int {
         return trackpointsByTrack.reduce(0) { partialResult, track in
             return partialResult + track.count
@@ -246,82 +219,6 @@ final class TrackedRouteModel: ObservableObject {
         return trackpointsByTrack[subTrack.id]
     }
     
-    private func calculateVisibleTrack(for visibleRegion: MKCoordinateRegion) {
-        if isPlayingAnimation {
-            toggleAnimation()
-        }
-        let long = visibleRegion.center.longitude
-        let lat = visibleRegion.center.latitude
-        let longDelta = visibleRegion.span.longitudeDelta / 2
-        let latDelta = visibleRegion.span.latitudeDelta / 2
-        
-        let minX = lat - latDelta
-        let maxX = lat + latDelta
-        let minY = long - longDelta
-        let maxY = long + longDelta
-        
-        currentTrackpoints = filteredTrackPoints.filter { processedTrackPoint in
-            return processedTrackPoint.trackPoint.latitude > minX &&
-            processedTrackPoint.trackPoint.latitude < maxX &&
-            processedTrackPoint.trackPoint.longitude > minY &&
-            processedTrackPoint.trackPoint.longitude < maxY
-        }
-        
-        guard let start = currentTrackpoints.first?.trackPoint,
-              let end = currentTrackpoints.last?.trackPoint else {
-            infoText = FileConstants.noRoute
-            isCalculating = true
-            return
-        }
-        
-        direction = (start.longitude - end.longitude) > 0 ? .rightToLeft: .leftToRight
-        
-        calculateSpeedAndUpdateInfoText()
-        
-        guard let currentTrackpoint else {
-            // No currentTrackPoint? Start at 0.
-            sliderValue = direction == .leftToRight ? 1: 0
-            return
-        }
-        if currentTrackpoint.trackPoint.timestamp < start.timestamp {
-            sliderValue = direction == .leftToRight ? 1: 0
-        } else if currentTrackpoint.trackPoint.timestamp > end.timestamp {
-            sliderValue = direction == .leftToRight ? 0: 1
-        } else {
-            let soFar = currentTrackpoint.trackPoint.timestamp.timeIntervalSince(start.timestamp)
-            let span = end.timestamp.timeIntervalSince(start.timestamp)
-            let ratio = soFar / span
-            sliderValue = direction == .leftToRight ? ratio: 1 - ratio
-        }
-    }
-    
-    private func calculateSpeedAndUpdateInfoText() {
-        guard let startPoint = currentTrackpoints.first?.trackPoint,
-              let endPoint = currentTrackpoints.last?.trackPoint else {
-            infoText = FileConstants.noRoute
-            isCalculating = true
-            return
-        }
-        let fromDate = startPoint.timestamp
-        let toDate = endPoint.timestamp
-        let interval = toDate.timeIntervalSince(fromDate)
-        let distance = calculateCurrentTrackLength()
-        let speed = (distance / interval) * 3.6
-        currentTracklength = distance / 1000.0
-        updateInfoText(from: fromDate, to: toDate, distance: distance, speed: speed)
-        isCalculating = false
-    }
-    
-    private func calculateCurrentTrackLength() -> Double {
-        guard currentTrackpoints.count > 1 else {
-            return 0
-        }
-        return currentTrackpoints
-            .dropFirst()
-            .reduce(0.0) { partialResult, processedTrackPoint in
-                return partialResult + processedTrackPoint.distanceToPreviousPoint
-            }
-    }
     nonisolated(unsafe) private static var dontUpdateSlider = false
     private func calculateCurrentCoordinate() {
         let currentSilderValue = direction == .leftToRight ? sliderValue: 1 - sliderValue
@@ -396,16 +293,6 @@ final class TrackedRouteModel: ObservableObject {
         return nil
     }
     
-    private func updateInfoText(from fromDate: Date, to toDate: Date, distance: Double, speed: Double) {
-        let fromDateString = fromDate.formatted(date: .omitted, time: .standard)
-        let endDateString = toDate.formatted(date: .omitted, time: .standard)
-        let duration = (fromDate..<toDate).formatted(.timeDuration)
-        let distanceString = (distance / 1000).formatted(.number.precision(.fractionLength(2)).rounded(rule: .up))
-        let speedString = speed.formatted(.number.precision(.fractionLength(0)).rounded(rule: .up))
-        infoText = "\(fromDateString) - \(endDateString) (\(duration))\n" +
-        "\(distanceString) km at \(speedString) km/h (\(currentTrackpoints.count) Points)"
-    }
-    
     private func computeSubTracks() -> [SubTrack] {
         var subTracks = [SubTrack]()
         for (index, subtrack) in trackpointsByTrack.enumerated() {
@@ -468,4 +355,122 @@ final class TrackedRouteModel: ObservableObject {
         sliderValue = direction == .leftToRight ? ratio: 1 - ratio
     }
 }
+}
+
+// MARK: - Region And Statistics
+
+extension TrackedRouteModel {
+    /// This method shall be called, whenever the visible region on the map is updated
+    /// It will then filter the array of trackpoints to the visible trackPoints
+    /// and calculate average speed, time, etc and update the infoText, which can be displayd at the bottom of the map.
+    /// The calculation will be delayed, so that panning and scaling the map will not be interrupted by the costly calculations.
+    /// Instead the calculations will only happen, if the panning and scaling action stops for 1.5 seconds
+    /// Then the data of this model will be updated.
+    ///
+    /// - Parameter visibleRegion: current visible region on the map
+    func recalculateRegion(for visibleRegion: MKCoordinateRegion) {
+        // On iPad this can be called repeatedly without region changes.
+        if visibleRegion.center.latitude == lastVisibleRegion?.center.latitude,
+           visibleRegion.center.longitude == lastVisibleRegion?.center.longitude,
+           visibleRegion.span.longitudeDelta == lastVisibleRegion?.span.longitudeDelta,
+           visibleRegion.span.latitudeDelta == lastVisibleRegion?.span.latitudeDelta {
+            return
+        }
+        lastVisibleRegion = visibleRegion
+        // end iPad Hack
+
+        infoText = FileConstants.busy
+        isCalculating = true
+        timer?.invalidate()
+        timer = Timer.scheduledTimer(withTimeInterval: 1.5, repeats: false) { [weak self] _ in
+            self?.calculateVisibleTrack(for: visibleRegion)
+        }
+    }
+
+    private func calculateVisibleTrack(for visibleRegion: MKCoordinateRegion) {
+        if isPlayingAnimation {
+            toggleAnimation()
+        }
+        let long = visibleRegion.center.longitude
+        let lat = visibleRegion.center.latitude
+        let longDelta = visibleRegion.span.longitudeDelta / 2
+        let latDelta = visibleRegion.span.latitudeDelta / 2
+
+        let minX = lat - latDelta
+        let maxX = lat + latDelta
+        let minY = long - longDelta
+        let maxY = long + longDelta
+
+        currentTrackpoints = filteredTrackPoints.filter { processedTrackPoint in
+            return processedTrackPoint.trackPoint.latitude > minX &&
+            processedTrackPoint.trackPoint.latitude < maxX &&
+            processedTrackPoint.trackPoint.longitude > minY &&
+            processedTrackPoint.trackPoint.longitude < maxY
+        }
+
+        guard let start = currentTrackpoints.first?.trackPoint,
+              let end = currentTrackpoints.last?.trackPoint else {
+            infoText = FileConstants.noRoute
+            isCalculating = true
+            return
+        }
+
+        direction = (start.longitude - end.longitude) > 0 ? .rightToLeft: .leftToRight
+
+        calculateSpeedAndUpdateInfoText()
+
+        guard let currentTrackpoint else {
+            // No currentTrackPoint? Start at 0.
+            sliderValue = direction == .leftToRight ? 1: 0
+            return
+        }
+        if currentTrackpoint.trackPoint.timestamp < start.timestamp {
+            sliderValue = direction == .leftToRight ? 1: 0
+        } else if currentTrackpoint.trackPoint.timestamp > end.timestamp {
+            sliderValue = direction == .leftToRight ? 0: 1
+        } else {
+            let soFar = currentTrackpoint.trackPoint.timestamp.timeIntervalSince(start.timestamp)
+            let span = end.timestamp.timeIntervalSince(start.timestamp)
+            let ratio = soFar / span
+            sliderValue = direction == .leftToRight ? ratio: 1 - ratio
+        }
+    }
+
+    private func calculateSpeedAndUpdateInfoText() {
+        guard let startPoint = currentTrackpoints.first?.trackPoint,
+              let endPoint = currentTrackpoints.last?.trackPoint else {
+            infoText = FileConstants.noRoute
+            isCalculating = true
+            return
+        }
+        let fromDate = startPoint.timestamp
+        let toDate = endPoint.timestamp
+        let interval = toDate.timeIntervalSince(fromDate)
+        let distance = calculateCurrentTrackLength()
+        let speed = (distance / interval) * 3.6
+        currentTracklength = distance / 1000.0
+        updateInfoText(from: fromDate, to: toDate, distance: distance, speed: speed)
+        isCalculating = false
+    }
+
+    private func calculateCurrentTrackLength() -> Double {
+        guard currentTrackpoints.count > 1 else {
+            return 0
+        }
+        return currentTrackpoints
+            .dropFirst()
+            .reduce(0.0) { partialResult, processedTrackPoint in
+                return partialResult + processedTrackPoint.distanceToPreviousPoint
+            }
+    }
+
+    private func updateInfoText(from fromDate: Date, to toDate: Date, distance: Double, speed: Double) {
+        let fromDateString = fromDate.formatted(date: .omitted, time: .standard)
+        let endDateString = toDate.formatted(date: .omitted, time: .standard)
+        let duration = (fromDate..<toDate).formatted(.timeDuration)
+        let distanceString = (distance / 1000).formatted(.number.precision(.fractionLength(2)).rounded(rule: .up))
+        let speedString = speed.formatted(.number.precision(.fractionLength(0)).rounded(rule: .up))
+        infoText = "\(fromDateString) - \(endDateString) (\(duration))\n" +
+        "\(distanceString) km at \(speedString) km/h (\(currentTrackpoints.count) Points)"
+    }
 }
