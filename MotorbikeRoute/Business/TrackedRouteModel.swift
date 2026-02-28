@@ -149,13 +149,11 @@ final class TrackedRouteModel: ObservableObject {
             .store(in: &cancelables)
         
         Task {
-            let timer = FunctionTimer(withMessage: "")
             let trackpointsByTrack = await ProcessedTrackPoint.processedTrackpoints(
                 from: trackpoints,
                 progressPublisher: importProgress
             )
-            print("processedTrackpoints " + timer.elapsedTimeMessage(resetStartTime: true))
-            
+
             DispatchQueue.main.async {
                 self.trackpointsByTrack = trackpointsByTrack
                 self.showAllTracks()
@@ -182,7 +180,7 @@ final class TrackedRouteModel: ObservableObject {
     ///
     /// - Parameter visibleRegion: current visible region on the map
     func recalculateRegion(for visibleRegion: MKCoordinateRegion) {
-        // on iPad this gets called repeatedly without any change of region. WTF?!
+        // On iPad this can be called repeatedly without region changes.
         if visibleRegion.center.latitude == lastVisibleRegion?.center.latitude,
            visibleRegion.center.longitude == lastVisibleRegion?.center.longitude,
            visibleRegion.span.longitudeDelta == lastVisibleRegion?.span.longitudeDelta,
@@ -317,9 +315,6 @@ final class TrackedRouteModel: ObservableObject {
     private func calculateCurrentTrackLength() -> Double {
         guard currentTrackpoints.count > 1 else {
             return 0
-        }
-        performAfterDelay(1) {
-            print("Hallo")
         }
         return currentTrackpoints
             .dropFirst()
@@ -471,56 +466,6 @@ final class TrackedRouteModel: ObservableObject {
         }
         let ratio = Double(targetIndex) / Double(currentTrackpoints.count)
         sliderValue = direction == .leftToRight ? ratio: 1 - ratio
-        
-//        let currentSliderValue = direction == .leftToRight ? sliderValue: 1 - sliderValue
-//        let index = max(0, Int(Double(currentTrackpoints.count) * currentSliderValue) - 1)
-//        var targetIndex: Int?
-//        if index >= currentTrackpoints.count - 1 {
-//            targetIndex = currentTrackpoints.count - 1
-//            self.isPlayingAnimation = false
-//            self.animatorTimer?.invalidate()
-//            self.animatorTimer = nil
-//        } else {
-//            if currentTrackpoints[index].trackPoint.timestamp < targetDate {
-//                for currentIndex in index...(currentTrackpoints.count - 1) {
-//                    if currentTrackpoints[currentIndex].trackPoint.timestamp > targetDate {
-//                        if currentTrackpoints[currentIndex].trackPoint.timestamp.timeIntervalSince(targetDate) >
-//                            targetDate.timeIntervalSince(currentTrackpoints[currentIndex - 1].trackPoint.timestamp) {
-//                            targetIndex = currentIndex - 1
-//                        } else {
-//                            targetIndex = currentIndex
-//                        }
-//                        break
-//                    }
-//                }
-//                if targetIndex == nil {
-//                    targetIndex = (currentTrackpoints.count - 1)
-//                    self.isPlayingAnimation = false
-//                    self.animatorTimer?.invalidate()
-//                    self.animatorTimer = nil
-//                }
-//            } else {
-//                for currentIndex in stride(from: index, through: 0, by: -1) {
-//                    if currentTrackpoints[currentIndex].trackPoint.timestamp < targetDate {
-//                        if targetDate.timeIntervalSince(currentTrackpoints[currentIndex].trackPoint.timestamp) >
-//                            currentTrackpoints[currentIndex + 1].trackPoint.timestamp.timeIntervalSince(targetDate) {
-//                            targetIndex = currentIndex + 1
-//                        } else {
-//                            targetIndex = currentIndex
-//                        }
-//                        break
-//                    }
-//                }
-//                if targetIndex == nil {
-//                    targetIndex = 0
-//                    self.isPlayingAnimation = false
-//                    self.animatorTimer?.invalidate()
-//                    self.animatorTimer = nil
-//                }
-//            }
-//        }
-//        let ratio = Double(targetIndex!) / Double(currentTrackpoints.count)
-//        sliderValue = direction == .leftToRight ? ratio: 1 - ratio
     }
 }
 }

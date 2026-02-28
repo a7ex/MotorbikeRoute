@@ -41,28 +41,19 @@ extension Array where Element == [ProcessedTrackPoint] {
 
     private static let dateFmt: DateFormatter = {
         let dateFormatter = DateFormatter()
+        dateFormatter.locale = Locale(identifier: "en_US_POSIX")
         dateFormatter.dateFormat = "yyyy-MM-dd HH:mm:ss.SSSS Z"
-        return dateFormatter
-    }()
-
-    private static let fallBackDateFmt: DateFormatter = {
-        let dateFormatter = DateFormatter()
-        dateFormatter.dateFormat = "yyyy-MM-dd HH:mm:ss Z"
         return dateFormatter
     }()
 
     private static func readRecordFrom(csvLine: String) -> TrackPoint? {
         let fields = csvLine.components(separatedBy: "\t")
         guard fields.count == 4 else { return nil }
-        guard let date = getDate(from: fields[0]) else { return nil }
+        guard let date = dateFmt.date(from: fields[0]) else { return nil }
         guard let latitude = Double(fields[1]) else { return nil }
         guard let longitude = Double(fields[2]) else { return nil }
         guard let altitude = Double(fields[3]) else { return nil }
         return TrackPoint(timestamp: date, latitude: latitude, longitude: longitude, altitude: altitude)
-    }
-
-    private static func getDate(from dateString: String) -> Date? {
-        return dateFmt.date(from: dateString) ?? fallBackDateFmt.date(from: dateString)
     }
 }
 

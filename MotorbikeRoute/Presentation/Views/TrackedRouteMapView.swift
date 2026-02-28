@@ -7,26 +7,17 @@
 
 import SwiftUI
 import MapKit
-import SwiftData
 
 struct TrackedRouteMapView: View {
     @EnvironmentObject var model: TrackedRouteModel
-//    @Environment(\.horizontalSizeClass) var sizeClass
 
     @State private var mapStyle = MapStyle.standard(elevation: .realistic)
     @State private var position: MapCameraPosition = .automatic
     @State private var mapType = MapType.standard
 
-    @State private var inspectorIsShowing = true
-    @State private var listIsShowing = false
-
     enum MapType {
         case standard, hybrid
     }
-
-//    private var isRegular: Bool {
-//        sizeClass == .regular
-//    }
 
     var body: some View {
         Map(position: $position) {
@@ -171,38 +162,6 @@ struct TrackedRouteMapView: View {
             MapCompass()
             MapScaleView()
         }
-        .onAppear {
-            if model.currentTrackpoints.isEmpty {
-                inspectorIsShowing = false
-            }
-        }
-
-//        .toolbar {
-//            ToolbarItem {
-//                NavigationLink {
-//                    Text("Chart")
-//                } label: {
-//                    Image(systemName: "chart.line.uptrend.xyaxis.circle")
-//                }
-//            }
-//        }
-
-        
-//        .toolbar {
-//            ToolbarItem {
-//                Button {
-//                    position = .automatic
-//                } label: {
-//                    Image(systemName: "dot.arrowtriangles.up.right.down.left.circle")
-//                        .resizable()
-//                        .aspectRatio(contentMode: .fit)
-//                        .foregroundStyle(position == .automatic ? .white: Color("AccentColor"))
-//                        .background(Circle()
-//                            .fill(position == .automatic ? Color("AccentColor"): .clear)
-//                        )
-//                }
-//            }
-//        }
     }
 }
 

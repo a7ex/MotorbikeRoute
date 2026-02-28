@@ -7,7 +7,6 @@
 
 import SwiftUI
 import SwiftData
-import Combine
 
 enum DirectionOnMap {
     case rightToLeft, leftToRight
@@ -15,7 +14,6 @@ enum DirectionOnMap {
 
 struct TrackedRoute: View {
     @Environment(\.documentConfiguration) private var configuration: DocumentConfiguration?
-    @Environment(\.openWindow) private var openWindow
     @Environment(\.modelContext) private var modelContext
     @Query(sort: [SortDescriptor(\TrackPoint.timestamp)])
     private var trackpoints: [TrackPoint]
@@ -61,15 +59,6 @@ struct TrackedRoute: View {
                                 }
                             }
                         }
-//                        .toolbar {
-//                            ToolbarItem {
-//                                NavigationLink {
-//                                    Text("Chart")
-//                                } label: {
-//                                    Image(systemName: "chart.line.uptrend.xyaxis.circle")
-//                                }
-//                            }
-//                        }
                 } label: {
                     Text("Show map")
                 }
@@ -138,22 +127,6 @@ struct TrackedRoute: View {
                                 }
                                 .disabled(model.currentTrackpoints.isEmpty)
                             }
-//                        ToolbarItem {
-//#if os(iOS) // only iPad
-//                            NavigationLink {
-//                                Text("Chart")
-//                            } label: {
-//                                Image(systemName: "chart.line.uptrend.xyaxis.circle")
-//                            }
-//#else // macOS
-//                            Button {
-////                                openWindow(id: "RouteStatistics", value: <#T##Decodable & Encodable & Hashable#>)
-//                                openWindow(id: "RouteStatistics")
-//                            } label: {
-//                                Image(systemName: "chart.line.uptrend.xyaxis.circle")
-//                            }
-//#endif
-//                        }
                     }
             }
         }
@@ -163,11 +136,9 @@ struct TrackedRoute: View {
             }
         }
         .fileExporter(isPresented: $showExporter, document: exportDocument, contentType: .plainText, defaultFilename: "Route.csv") { result in
-            switch result {
-            case .success(let url):
-                print("Saved to \(url)")
-            case .failure(let error):
-                print(error.localizedDescription)
+            if case let .failure(error) = result {
+                alertText = error.localizedDescription
+                showAlert = true
             }
         }
         .alert(isPresented: $showAlert) {
@@ -177,7 +148,6 @@ struct TrackedRoute: View {
             InspectorView(model: model, inspectorIsShowing: $inspectorIsShowing)
         }
         .onAppear {
-            print("On appear trackpoints.count = \(trackpoints.count)")
             if model.numberOfTrackPoints != trackpoints.count {
                 model.newRoute(with: trackpoints)
             }

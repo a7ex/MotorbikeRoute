@@ -20,7 +20,7 @@ struct InspectorView: View {
                     RouteStatisticsView(model: model, inspectorIsShowing: $inspectorIsShowing)
                       .inspectorColumnWidth(min: 200, ideal: 400, max: 600)
                 default:
-                    TrackpointListView(model: model, inspectorIsShowing: $inspectorIsShowing)
+                    TrackpointListView(model: model)
                     .inspectorColumnWidth(min: 200, ideal: 400, max: 600)
                 }
                 

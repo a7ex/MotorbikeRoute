@@ -8,21 +8,9 @@
 import SwiftUI
 
 struct MenuCommands: Commands {
-    @Environment(\.modelContext) private var modelContext
-    @FocusedValue(\.activeViewModel) var activeViewModel
     @FocusedValue(\.importAction) var importAction
 
     var body: some Commands {
-        CommandMenu("Routes") {
-            Button("Map \(activeViewModel?.numberOfTrackPoints ?? 0)") { print("You pressed sub menu.") }
-                .keyboardShortcut("M")
-            Button("List") { print("You pressed sub menu.") }
-                .keyboardShortcut("L")
-            //                Menu("Untermenu") {
-            //                    Button("Ein Untermenu") { print("You pressed untermenu.") }
-            //                        .keyboardShortcut("T")
-            //                }
-        }
 #if os(macOS)
         CommandGroup(after: .newItem) {
             Divider()
@@ -43,15 +31,5 @@ struct MenuCommands: Commands {
             .keyboardShortcut("I")
         }
 #endif
-    }
-
-    private func readRecordFrom(csvLine: String) -> TrackPoint? {
-        let fields = csvLine.components(separatedBy: "\t")
-        guard fields.count == 4 else { return nil }
-        guard let date = Formatters.date.date(from: fields[0]) else { return nil }
-        guard let latitude = Double(fields[1]) else { return nil }
-        guard let longitude = Double(fields[2]) else { return nil }
-        guard let altitude = Double(fields[3]) else { return nil }
-        return TrackPoint(timestamp: date, latitude: latitude, longitude: longitude, altitude: altitude)
     }
 }
