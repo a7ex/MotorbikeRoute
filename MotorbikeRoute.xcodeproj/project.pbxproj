@@ -30,6 +30,11 @@
 		FAC06D202A9B5747002B70F2 /* MotorbikeRoute.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MotorbikeRoute.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		FAC06D342A9B5749002B70F2 /* MotorbikeRouteTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MotorbikeRouteTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		FAC06D3E2A9B5749002B70F2 /* MotorbikeRouteUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MotorbikeRouteUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		FAEB185C2F52733500D0FC3C /* Architecture.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = Architecture.md; sourceTree = "<group>"; };
+		FAEB185D2F52733500D0FC3C /* Data-Pipeline.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "Data-Pipeline.md"; sourceTree = "<group>"; };
+		FAEB185E2F52733500D0FC3C /* Project-Overview.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "Project-Overview.md"; sourceTree = "<group>"; };
+		FAEB18602F52733500D0FC3C /* Refactor-Roadmap.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "Refactor-Roadmap.md"; sourceTree = "<group>"; };
+		FAEB18612F52733500D0FC3C /* Testing-Baseline.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "Testing-Baseline.md"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -76,6 +81,7 @@
 		FAC06D172A9B5747002B70F2 = {
 			isa = PBXGroup;
 			children = (
+				FAEB18622F52733500D0FC3C /* Docs */,
 				FAB229B92E6C42D70082544D /* MotorbikeRoute */,
 				FAB229802E6C41AB0082544D /* MotorbikeRouteTests */,
 				FAB229862E6C41B00082544D /* MotorbikeRouteUITests */,
@@ -94,6 +100,18 @@
 				FAC06D3E2A9B5749002B70F2 /* MotorbikeRouteUITests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		FAEB18622F52733500D0FC3C /* Docs */ = {
+			isa = PBXGroup;
+			children = (
+				FAEB185C2F52733500D0FC3C /* Architecture.md */,
+				FAEB185D2F52733500D0FC3C /* Data-Pipeline.md */,
+				FAEB185E2F52733500D0FC3C /* Project-Overview.md */,
+				FAEB18602F52733500D0FC3C /* Refactor-Roadmap.md */,
+				FAEB18612F52733500D0FC3C /* Testing-Baseline.md */,
+			);
+			path = Docs;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
