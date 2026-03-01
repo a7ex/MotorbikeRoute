@@ -51,4 +51,38 @@ struct RoutePlaybackCalculator {
         }
         return ratio
     }
+
+    static func nearestTrackIndex(
+        in points: [ProcessedTrackPoint],
+        targetDate: Date
+    ) -> Int? {
+        guard let first = points.first?.trackPoint.timestamp,
+              let last = points.last?.trackPoint.timestamp else {
+            return nil
+        }
+        if targetDate <= first { return 0 }
+        if targetDate >= last { return points.count - 1 }
+
+        var low = 0
+        var high = points.count - 1
+
+        while low < high {
+            let mid = (low + high) / 2
+            let midDate = points[mid].trackPoint.timestamp
+            if midDate < targetDate {
+                low = mid + 1
+            } else {
+                high = mid
+            }
+        }
+
+        let upperIndex = low
+        let lowerIndex = max(0, upperIndex - 1)
+        let upperDate = points[upperIndex].trackPoint.timestamp
+        let lowerDate = points[lowerIndex].trackPoint.timestamp
+        let upperDistance = upperDate.timeIntervalSince(targetDate)
+        let lowerDistance = targetDate.timeIntervalSince(lowerDate)
+
+        return upperDistance < lowerDistance ? upperIndex : lowerIndex
+    }
 }

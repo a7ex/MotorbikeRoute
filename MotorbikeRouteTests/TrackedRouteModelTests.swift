@@ -110,6 +110,44 @@ struct TrackedRouteModelTests {
     }
 
     @Test
+    func newRouteSecondInvocationCancelsFirstAndAppliesLatestData() async throws {
+        let sut = TrackedRouteModel()
+        let firstRaw = makeRawTrackPoints(start: Date(timeIntervalSince1970: 1_700_000_000), count: 6_000)
+        let secondRaw = makeRawTrackPoints(start: Date(timeIntervalSince1970: 1_800_000_000), count: 10)
+        let expectedSecond = await ProcessedTrackPoint.processedTrackpoints(from: secondRaw).flatMap { $0 }
+
+        sut.newRoute(with: firstRaw)
+        sut.newRoute(with: secondRaw)
+
+        try await waitUntil(timeoutSeconds: 5) {
+            sut.isCalculating == false
+        }
+
+        #expect(sut.numberOfTrackPoints == expectedSecond.count)
+        #expect(sut.coords.count == expectedSecond.count)
+    }
+
+    @Test
+    func recalculateRegionStopsAnimationBeforeVisibleTrackUpdate() async throws {
+        let sut = TrackedRouteModel()
+        let points = await makeProcessedSubtrack(start: Date(timeIntervalSince1970: 1_700_000_000), count: 100)
+        sut.currentTrackpoints = points
+        sut.direction = .leftToRight
+        sut.sliderValue = 0.2
+        sut.toggleAnimation()
+        #expect(sut.isPlayingAnimation == true)
+
+        let emptyRegion = MKCoordinateRegion(
+            center: CLLocationCoordinate2D(latitude: 0, longitude: 0),
+            span: MKCoordinateSpan(latitudeDelta: 0.1, longitudeDelta: 0.1)
+        )
+        sut.recalculateRegion(for: emptyRegion)
+        try await Task.sleep(for: .seconds(1.7))
+
+        #expect(sut.isPlayingAnimation == false)
+    }
+
+    @Test
     func recalculateRegionWithNoVisiblePointsSetsNoRouteText() async throws {
         let sut = TrackedRouteModel()
         let track = await makeProcessedSubtrack(start: Date(timeIntervalSince1970: 1_700_000_000), count: 12)
@@ -148,6 +186,39 @@ struct TrackedRouteModelTests {
         #expect(sut.isCalculating == firstIsCalculating)
     }
 
+    @Test
+    func recalculateRegionWithTinyJitterIsIgnored() async throws {
+        let sut = TrackedRouteModel()
+        let track = await makeProcessedSubtrack(start: Date(timeIntervalSince1970: 1_700_000_000), count: 20)
+        sut.loadRoute(with: [track])
+        let centerCoord = try #require(track.dropFirst(8).first?.coord)
+        let baseRegion = MKCoordinateRegion(
+            center: centerCoord,
+            span: MKCoordinateSpan(latitudeDelta: 2, longitudeDelta: 2)
+        )
+
+        sut.recalculateRegion(for: baseRegion)
+        try await Task.sleep(for: .seconds(1.7))
+        let infoAfterFirstCalc = sut.infoText
+        let calcStateAfterFirstCalc = sut.isCalculating
+
+        let jitteredRegion = MKCoordinateRegion(
+            center: CLLocationCoordinate2D(
+                latitude: centerCoord.latitude + 0.000_000_1,
+                longitude: centerCoord.longitude - 0.000_000_1
+            ),
+            span: MKCoordinateSpan(
+                latitudeDelta: 2.000_000_1,
+                longitudeDelta: 1.999_999_9
+            )
+        )
+
+        sut.recalculateRegion(for: jitteredRegion)
+
+        #expect(sut.infoText == infoAfterFirstCalc)
+        #expect(sut.isCalculating == calcStateAfterFirstCalc)
+    }
+
     private func loadTestDataFromFile() async throws -> [[ProcessedTrackPoint]] {
         let bundle = Bundle(for: BundleLocator.self)
         guard let url = bundle.url(forResource: "Route", withExtension: "csv") else {
@@ -162,7 +233,13 @@ struct TrackedRouteModelTests {
     }
 
     private func makeProcessedSubtrack(start: Date, count: Int) async -> [ProcessedTrackPoint] {
-        let raw = (0..<count).map { idx in
+        let raw = makeRawTrackPoints(start: start, count: count)
+        let processed = await ProcessedTrackPoint.processedTrackpoints(from: raw)
+        return processed.first ?? []
+    }
+
+    private func makeRawTrackPoints(start: Date, count: Int) -> [TrackPoint] {
+        (0..<count).map { idx in
             TrackPoint(
                 timestamp: start.addingTimeInterval(Double(idx)),
                 latitude: 50.0 + (Double(idx) * 0.001),
@@ -170,8 +247,21 @@ struct TrackedRouteModelTests {
                 altitude: 100.0 + Double(idx)
             )
         }
-        let processed = await ProcessedTrackPoint.processedTrackpoints(from: raw)
-        return processed.first ?? []
+    }
+
+    private func waitUntil(
+        timeoutSeconds: Double,
+        pollIntervalNanos: UInt64 = 50_000_000,
+        condition: @escaping @MainActor () -> Bool
+    ) async throws {
+        let timeoutDate = Date().addingTimeInterval(timeoutSeconds)
+        while Date() < timeoutDate {
+            if condition() {
+                return
+            }
+            try await Task.sleep(nanoseconds: pollIntervalNanos)
+        }
+        Issue.record("Timed out waiting for condition after \(timeoutSeconds) seconds")
     }
 }
 

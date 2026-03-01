@@ -88,7 +88,11 @@ final class TrackedRouteModel: ObservableObject {
     @Published var direction = DirectionOnMap.rightToLeft
     
     // The subset of trackpoints, which depend on the currently visible region of the map
-    @Published var currentTrackpoints = [ProcessedTrackPoint]()
+    @Published var currentTrackpoints = [ProcessedTrackPoint]() {
+        didSet {
+            currentTrackpointIndex = nil
+        }
+    }
     
     // The current trackPoint, where the marker will be shown on the map
     @Published var currentTrackpoint: ProcessedTrackPoint? {
@@ -105,34 +109,10 @@ final class TrackedRouteModel: ObservableObject {
     }
     
     private var preventCurrentCoordinateCalculation = false
+    private var currentTrackpointIndex: Int?
     
     /// Is the animator emitting events
     @Published var isPlayingAnimation = false
-    
-    func newRoute(with trackpoints: [TrackPoint]) {
-        infoText = FileConstants.processingRoute
-        isCalculating = true
-        
-        importProgress
-            .throttle(for: 0.5, scheduler: DispatchQueue.main, latest: true)
-            .sink { [weak self] (current, total) in
-                self?.infoText = "Importing \(current) from \(total)"
-            }
-            .store(in: &cancelables)
-        
-        Task {
-            let trackpointsByTrack = await ProcessedTrackPoint.processedTrackpoints(
-                from: trackpoints,
-                progressPublisher: importProgress
-            )
-
-            DispatchQueue.main.async {
-                self.trackpointsByTrack = trackpointsByTrack
-                self.showAllTracks()
-                self.isCalculating = false
-            }
-        }
-    }
     
     func loadRoute(with trackpoints: [[ProcessedTrackPoint]]) {
         trackpointsByTrack = trackpoints
@@ -157,6 +137,7 @@ final class TrackedRouteModel: ObservableObject {
     // iPad Hack
     private var lastVisibleRegion: MKCoordinateRegion?
     // end iPad Hack
+    private let regionComparisonEpsilon = 0.000_001
     
     private var allTrackPoints: [ProcessedTrackPoint] {
         return trackpointsByTrack.flatMap { return $0 }
@@ -170,6 +151,7 @@ final class TrackedRouteModel: ObservableObject {
     
     private var cancelables = Set([AnyCancellable]())
     private let importProgress = PassthroughSubject<(Int, Int), Never>()
+    private var importTask: Task<Void, Never>?
     private var animatorTimer: Timer?
     
     private var filteredTrackPoints = [ProcessedTrackPoint]() {
@@ -186,7 +168,7 @@ final class TrackedRouteModel: ObservableObject {
             self.subTracks = computeSubTracks()
         }
     }
-    
+
     private func filterTracksPoints(by subTrack: SubTrack) -> [ProcessedTrackPoint] {
         return trackpointsByTrack[subTrack.id]
     }
@@ -233,17 +215,18 @@ extension TrackedRouteModel {
         if !isPlayingAnimation {
             startAnimation()
         } else {
-            isPlayingAnimation = false
-            animatorTimer?.invalidate()
-            animatorTimer = nil
+            stopAnimation()
         }
     }
 
     private func startAnimation() {
-        guard let start = currentTrackpoints.first,
-              let end = currentTrackpoints.last else {
+        stopAnimation()
+        let animationTrackpoints = currentTrackpoints
+        guard let start = animationTrackpoints.first,
+              let end = animationTrackpoints.last else {
             return
         }
+        let animationPointCount = animationTrackpoints.count
         isPlayingAnimation = true
         let timeSpan = end.trackPoint.timestamp.timeIntervalSince(start.trackPoint.timestamp)
         let currentSliderValue = direction == .leftToRight ? sliderValue : 1 - sliderValue
@@ -259,72 +242,26 @@ extension TrackedRouteModel {
             let current = date.timeIntervalSince(self.animationData.startDate) * speedFactor
             let targetDate = animationData.firstTrackPoint.trackPoint.timestamp.addingTimeInterval(current)
 
-            guard let targetIndex = findIndexOfTrackPointByDate(in: currentTrackpoints, targetDate: targetDate) else { return }
-            if targetIndex == 0 || targetIndex > currentTrackpoints.count - 1 {
-                self.isPlayingAnimation = false
-                self.animatorTimer?.invalidate()
-                self.animatorTimer = nil
+            guard let targetIndex = RoutePlaybackCalculator.nearestTrackIndex(
+                in: animationTrackpoints,
+                targetDate: targetDate
+            ) else {
+                return
             }
-            let ratio = Double(targetIndex) / Double(currentTrackpoints.count)
+            if targetIndex == 0 || targetIndex >= animationPointCount - 1 {
+                self.stopAnimation()
+            }
+            let ratio = Double(targetIndex) / Double(animationPointCount)
             sliderValue = direction == .leftToRight ? ratio : 1 - ratio
         }
     }
 
-    private func findIndexOfTrackPointByDate(in points: [ProcessedTrackPoint], targetDate: Date) -> Int? {
-        guard let starttime = points.first?.trackPoint.timestamp,
-              let endtime = points.last?.trackPoint.timestamp else {
-            return nil
-        }
-        if targetDate < starttime {
-            return 0
-        }
-        if targetDate > endtime {
-            return points.count - 1
-        }
-        let entireDuration = endtime.timeIntervalSince(starttime)
-        guard entireDuration > 0 else { return 0 }
-        let currentDuration = targetDate.timeIntervalSince(starttime)
-        let ratio = currentDuration / entireDuration
-        let index = max(0, Int(Double(currentTrackpoints.count) * ratio) - 1)
-        var targetIndex: Int?
-        if index >= points.count - 1 {
-            return points.count - 1
-        } else {
-            if points[index].trackPoint.timestamp < targetDate {
-                for currentIndex in index...(points.count - 1) {
-                    if points[currentIndex].trackPoint.timestamp > targetDate {
-                        if points[currentIndex].trackPoint.timestamp.timeIntervalSince(targetDate) >
-                            targetDate.timeIntervalSince(points[currentIndex - 1].trackPoint.timestamp) {
-                            targetIndex = currentIndex - 1
-                        } else {
-                            targetIndex = currentIndex
-                        }
-                        break
-                    }
-                }
-                if targetIndex == nil {
-                    return (points.count - 1)
-                }
-            } else {
-                for currentIndex in stride(from: index, through: 0, by: -1) {
-                    if points[currentIndex].trackPoint.timestamp < targetDate {
-                        if targetDate.timeIntervalSince(points[currentIndex].trackPoint.timestamp) >
-                            points[currentIndex + 1].trackPoint.timestamp.timeIntervalSince(targetDate) {
-                            targetIndex = currentIndex + 1
-                        } else {
-                            targetIndex = currentIndex
-                        }
-                        break
-                    }
-                }
-                if targetIndex == nil {
-                    return 0
-                }
-            }
-        }
-
-        return nil
+    private func stopAnimation() {
+        isPlayingAnimation = false
+        animatorTimer?.invalidate()
+        animatorTimer = nil
     }
+
 }
 
 // MARK: - Slider And Marker Sync
@@ -361,11 +298,15 @@ extension TrackedRouteModel {
         ) else {
             return
         }
+        if currentTrackpointIndex == index {
+            return
+        }
         let processedTrackPoint = currentTrackpoints[index]
         Self.dontUpdateSlider = true
         currentTrackpoint = processedTrackPoint
         Self.dontUpdateSlider = false
         markerText = processedTrackPoint.markerText
+        currentTrackpointIndex = index
     }
 }
 
@@ -382,10 +323,7 @@ extension TrackedRouteModel {
     /// - Parameter visibleRegion: current visible region on the map
     func recalculateRegion(for visibleRegion: MKCoordinateRegion) {
         // On iPad this can be called repeatedly without region changes.
-        if visibleRegion.center.latitude == lastVisibleRegion?.center.latitude,
-           visibleRegion.center.longitude == lastVisibleRegion?.center.longitude,
-           visibleRegion.span.longitudeDelta == lastVisibleRegion?.span.longitudeDelta,
-           visibleRegion.span.latitudeDelta == lastVisibleRegion?.span.latitudeDelta {
+        if isEffectivelySameRegion(lhs: visibleRegion, rhs: lastVisibleRegion) {
             return
         }
         lastVisibleRegion = visibleRegion
@@ -399,9 +337,18 @@ extension TrackedRouteModel {
         }
     }
 
+    private func isEffectivelySameRegion(lhs: MKCoordinateRegion, rhs: MKCoordinateRegion?) -> Bool {
+        guard let rhs else { return false }
+        let epsilon = regionComparisonEpsilon
+        return abs(lhs.center.latitude - rhs.center.latitude) < epsilon &&
+        abs(lhs.center.longitude - rhs.center.longitude) < epsilon &&
+        abs(lhs.span.latitudeDelta - rhs.span.latitudeDelta) < epsilon &&
+        abs(lhs.span.longitudeDelta - rhs.span.longitudeDelta) < epsilon
+    }
+
     private func calculateVisibleTrack(for visibleRegion: MKCoordinateRegion) {
         if isPlayingAnimation {
-            toggleAnimation()
+            stopAnimation()
         }
         currentTrackpoints = RouteStatisticsCalculator.filterVisibleTrackpoints(
             from: filteredTrackPoints,
@@ -457,5 +404,42 @@ extension TrackedRouteModel {
         let speedString = speed.formatted(.number.precision(.fractionLength(0)).rounded(rule: .up))
         infoText = "\(fromDateString) - \(endDateString) (\(duration))\n" +
         "\(distanceString) km at \(speedString) km/h (\(currentTrackpoints.count) Points)"
+    }
+}
+
+// MARK: - Route Loading
+
+extension TrackedRouteModel {
+    func newRoute(with trackpoints: [TrackPoint]) {
+        infoText = FileConstants.processingRoute
+        isCalculating = true
+
+        timer?.invalidate()
+        timer = nil
+
+        importTask?.cancel()
+        importTask = nil
+
+        cancelables.removeAll()
+        importProgress
+            .throttle(for: 0.5, scheduler: DispatchQueue.main, latest: true)
+            .sink { [weak self] (current, total) in
+                self?.infoText = "Importing \(current) from \(total)"
+            }
+            .store(in: &cancelables)
+
+        importTask = Task { [weak self] in
+            guard let self else { return }
+            let trackpointsByTrack = await ProcessedTrackPoint.processedTrackpoints(
+                from: trackpoints,
+                progressPublisher: importProgress
+            )
+            guard !Task.isCancelled else { return }
+
+            self.trackpointsByTrack = trackpointsByTrack
+            self.showAllTracks()
+            self.isCalculating = false
+            self.importTask = nil
+        }
     }
 }
