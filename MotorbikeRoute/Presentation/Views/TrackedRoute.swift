@@ -37,98 +37,16 @@ struct TrackedRoute: View {
     @State private var alertText = "An error occurred"
 
     var body: some View {
-        NavigationSplitView() {
+        Group {
 #if os(iOS)
             if UIDevice.current.userInterfaceIdiom == .phone {
-                NavigationLink {
-                    TrackedRouteMapView()
-                        .environmentObject(model)
-                        .focusedSceneValue(\.activeViewModel, model)
-                        .toolbar {
-                            ToolbarItem {
-                                Button(action: exportTrackpoints) {
-                                    Label("Export", systemImage: "square.and.arrow.up")
-                                }
-                            }
-                            ToolbarItem {
-                                Button {
-                                    showImporter = true
-                                } label: {
-                                    Label("Import",
-                                          systemImage: "square.and.arrow.down")
-                                }
-                            }
-                        }
-                } label: {
-                    Text("Show map")
-                }
-                .padding(20)
-                .navigationTitle("\(configuration?.fileURL?.lastPathComponent ?? "Ohne Titel")")
-                .navigationBarTitleDisplayMode(.inline)
+                iPhoneContent
+            } else {
+                splitNavigation
             }
+#else
+            splitNavigation
 #endif
-            if !model.subTracks.isEmpty {
-                Toggle("Show entire track", isOn: $showEntireTrack)
-                    .padding()
-                List(model.subTracks, selection: $selectedSubTrack) { subtrack in
-                    NavigationLink(value: subtrack) {
-                        Text(subtrack.title)
-                    }
-                }
-                .disabled(showEntireTrack)
-            }
-#if os(iOS)
-                if locationObserver.isTracking {
-                    Button("Stop tracking") {
-                        locationObserver.stopTrackingLocations()
-                    }
-                    .buttonStyle(.borderedProminent)
-                    Text("Number of recorded trackpoints: \(trackpoints.count)")
-                } else {
-                    Button("Start tracking") {
-                        locationObserver.startTrackingLocations(into: modelContext)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .padding()
-                    if model.subTracks.isEmpty {
-                        Button {
-                            showImporter = true
-                        } label: {
-                            Label("Import from csv",
-                                  systemImage: "square.and.arrow.down")
-                        }
-                    }
-                }
-#endif
-        } detail: {
-            NavigationStack {
-                TrackedRouteMapView()
-                    .environmentObject(model)
-                    .focusedSceneValue(\.activeViewModel, model)
-                    .toolbar {
-                        ToolbarItem {
-                            Button(action: exportTrackpoints) {
-                                Label("Export", systemImage: "square.and.arrow.up")
-                            }
-                        }
-                        ToolbarItem {
-                            Button {
-                                showImporter = true
-                            } label: {
-                                Label("Import",
-                                      systemImage: "square.and.arrow.down")
-                            }
-                        }
-                            ToolbarItem {
-                                Button {
-                                    inspectorIsShowing.toggle()
-                                } label: {
-                                    Label("Toggle Inspector", systemImage: "info.circle")
-                                }
-                                .disabled(model.currentTrackpoints.isEmpty)
-                            }
-                    }
-            }
         }
         .fileImporter(isPresented: $showImporter, allowedContentTypes: [.text]) { result in
             if case let .success(filepath) = result {
@@ -148,12 +66,9 @@ struct TrackedRoute: View {
             InspectorView(model: model, inspectorIsShowing: $inspectorIsShowing)
         }
         .onAppear {
-            if model.numberOfTrackPoints != trackpoints.count {
-                model.newRoute(with: trackpoints)
+            if shouldPrepareRouteOnAppear {
+                prepareRouteIfNeeded()
             }
-        }
-        .onChange(of: selectedSubTrack) { _, newValue in
-            model.currentSubTrack = newValue
         }
         .onChange(of: showEntireTrack) { _, newValue in
             if newValue {
@@ -162,10 +77,211 @@ struct TrackedRoute: View {
                 model.currentSubTrack = selectedSubTrack
             }
         }
+        .onChange(of: model.currentSubTrack) { _, newValue in
+            selectedSubTrack = newValue
+            showEntireTrack = (newValue == nil)
+        }
         .focusedSceneValue(\.importAction) { url in
             importTrackpoints(from: url)
         }
     }
+
+    private var documentTitle: String {
+        configuration?.fileURL?.lastPathComponent ?? "Ohne Titel"
+    }
+
+    private var isPad: Bool {
+#if os(iOS)
+        UIDevice.current.userInterfaceIdiom == .pad
+#else
+        false
+#endif
+    }
+
+    private var shouldPrepareRouteOnAppear: Bool {
+#if os(iOS)
+        UIDevice.current.userInterfaceIdiom != .phone
+#else
+        true
+#endif
+    }
+
+    private func prepareRouteIfNeeded() {
+        if model.numberOfTrackPoints != trackpoints.count {
+            model.newRoute(with: trackpoints)
+        }
+    }
+
+    @ViewBuilder
+    private var splitNavigation: some View {
+        let content = NavigationSplitView {
+            sidebarContent
+                .navigationTitle(documentTitle)
+        } detail: {
+            mapContent
+        }
+#if os(iOS)
+        content
+            .toolbar {
+                if isPad {
+                    routeToolbar
+                }
+            }
+#else
+        content
+#endif
+    }
+
+    #if os(iOS)
+    @ViewBuilder
+    private var iPhoneContent: some View {
+        VStack(spacing: 16) {
+            NavigationLink {
+                mapContent
+            } label: {
+                Label("Show on map", systemImage: "map")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+
+            Button(action: toggleTracking) {
+                Label(recordingButtonTitle, systemImage: recordingButtonIcon)
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+        }
+        .padding(.horizontal, 20)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+    }
+    #endif
+
+    @ViewBuilder
+    private var sidebarContent: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if !model.subTracks.isEmpty {
+                Toggle("Show entire track", isOn: $showEntireTrack)
+                List(model.subTracks) { subtrack in
+                    Button {
+                        selectSubTrack(subtrack)
+                    } label: {
+                        HStack {
+                            Text(subtrack.title)
+                            Spacer()
+                            if selectedSubTrack?.id == subtrack.id {
+                                Image(systemName: "checkmark")
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                    .buttonStyle(.plain)
+                }
+                .disabled(showEntireTrack)
+            }
+
+            #if os(iOS)
+            if locationObserver.isTracking {
+                Button("Stop tracking") {
+                    locationObserver.stopTrackingLocations()
+                }
+                .buttonStyle(.borderedProminent)
+                .frame(maxWidth: .infinity, alignment: .center)
+                Text("Number of recorded trackpoints: \(trackpoints.count)")
+                    .frame(maxWidth: .infinity, alignment: .center)
+            } else {
+                Button("Start tracking") {
+                    locationObserver.startTrackingLocations(into: modelContext)
+                }
+                .buttonStyle(.borderedProminent)
+                .frame(maxWidth: .infinity, alignment: .center)
+                if model.subTracks.isEmpty {
+                    Button {
+                        showImporter = true
+                    } label: {
+                        Label("Import from csv", systemImage: "square.and.arrow.down")
+                    }
+                    .frame(maxWidth: .infinity, alignment: .center)
+                }
+            }
+            #endif
+        }
+    }
+
+    @ViewBuilder
+    private var mapContent: some View {
+        let content = TrackedRouteMapView()
+            .environmentObject(model)
+            .focusedSceneValue(\.activeViewModel, model)
+            .onAppear {
+                prepareRouteIfNeeded()
+            }
+#if os(iOS)
+        if isPad {
+            content
+                .toolbar(.hidden, for: .navigationBar)
+        } else {
+            content
+                .toolbar {
+                    routeToolbar
+                }
+        }
+#else
+        content
+            .toolbar {
+                routeToolbar
+            }
+#endif
+    }
+
+    @ToolbarContentBuilder
+    private var routeToolbar: some ToolbarContent {
+        ToolbarItem {
+            Button(action: exportTrackpoints) {
+                Label("Export", systemImage: "square.and.arrow.up")
+            }
+        }
+        ToolbarItem {
+            Button {
+                showImporter = true
+            } label: {
+                Label("Import", systemImage: "square.and.arrow.down")
+            }
+        }
+        ToolbarItem {
+            Button {
+                inspectorIsShowing.toggle()
+            } label: {
+                Label("Toggle Inspector", systemImage: "info.circle")
+            }
+            .disabled(model.currentTrackpoints.isEmpty)
+        }
+    }
+
+    private func selectSubTrack(_ subtrack: TrackedRouteModel.SubTrack) {
+        selectedSubTrack = subtrack
+        showEntireTrack = false
+        model.currentSubTrack = subtrack
+    }
+
+    #if os(iOS)
+    private var recordingButtonTitle: String {
+        if locationObserver.isTracking {
+            return "Pause recording"
+        }
+        return trackpoints.isEmpty ? "Start recording" : "Continue recording"
+    }
+
+    private var recordingButtonIcon: String {
+        locationObserver.isTracking ? "pause.circle" : "record.circle"
+    }
+
+    private func toggleTracking() {
+        if locationObserver.isTracking {
+            locationObserver.stopTrackingLocations()
+        } else {
+            locationObserver.startTrackingLocations(into: modelContext)
+        }
+    }
+    #endif
 
     private func exportTrackpoints() {
         let exportString = model.trackpointsByTrack.csvRepresentation

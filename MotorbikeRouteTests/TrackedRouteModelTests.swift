@@ -44,6 +44,26 @@ struct TrackedRouteModelTests {
     }
 
     @Test
+    func showAllTracksRestoresFlattenedTrackOrder() async {
+        let sut = TrackedRouteModel()
+        let first = await makeProcessedSubtrack(start: Date(timeIntervalSince1970: 1_700_000_000), count: 12)
+        let second = await makeProcessedSubtrack(start: Date(timeIntervalSince1970: 1_700_000_500), count: 11)
+        sut.loadRoute(with: [first, second])
+        let flattened = first + second
+        let expectedCoords = flattened.map { $0.coord }
+
+        sut.currentSubTrack = sut.subTracks.first
+        #expect(sut.coords.count == first.count)
+
+        sut.showAllTracks()
+        #expect(sut.coords.count == expectedCoords.count)
+        let areSameOrder = zip(sut.coords, expectedCoords).allSatisfy { lhs, rhs in
+            lhs.latitude == rhs.latitude && lhs.longitude == rhs.longitude
+        }
+        #expect(areSameOrder)
+    }
+
+    @Test
     func sliderValueClampsNaNAndInfinityToZero() async {
         let sut = TrackedRouteModel()
         sut.currentTrackpoints = await makeProcessedSubtrack(start: Date(timeIntervalSince1970: 1_700_000_000), count: 12)

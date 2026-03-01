@@ -139,9 +139,7 @@ final class TrackedRouteModel: ObservableObject {
     // end iPad Hack
     private let regionComparisonEpsilon = 0.000_001
     
-    private var allTrackPoints: [ProcessedTrackPoint] {
-        return trackpointsByTrack.flatMap { return $0 }
-    }
+    private var allTrackPoints = [ProcessedTrackPoint]()
     
     private enum FileConstants {
         static let busy = "Calculating…\n"
@@ -166,13 +164,14 @@ final class TrackedRouteModel: ObservableObject {
     private(set) var trackpointsByTrack = [[ProcessedTrackPoint]]() {
         didSet {
             self.subTracks = computeSubTracks()
+            self.allTrackPoints = trackpointsByTrack.flatMap { $0 }
         }
     }
 
     private func filterTracksPoints(by subTrack: SubTrack) -> [ProcessedTrackPoint] {
         return trackpointsByTrack[subTrack.id]
     }
-    
+
     nonisolated(unsafe) private static var dontUpdateSlider = false
     private func computeSubTracks() -> [SubTrack] {
         var subTracks = [SubTrack]()

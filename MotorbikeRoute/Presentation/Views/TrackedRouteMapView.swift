@@ -156,6 +156,9 @@ struct TrackedRouteMapView: View {
         .onMapCameraChange { context in
             model.recalculateRegion(for: context.region)
         }
+        .onChange(of: model.currentSubTrack) { _, _ in
+            position = .automatic
+        }
         .mapControls {
             MapUserLocationButton()
             MapPitchToggle()
