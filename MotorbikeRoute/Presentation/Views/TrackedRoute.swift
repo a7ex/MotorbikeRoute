@@ -37,17 +37,12 @@ struct TrackedRoute: View {
     @State private var alertText = "An error occurred"
 
     var body: some View {
-        Group {
+        inspectorPresentation(for: rootContent)
 #if os(iOS)
-            if UIDevice.current.userInterfaceIdiom == .phone {
-                iPhoneContent
-            } else {
-                splitNavigation
-            }
-#else
-            splitNavigation
-#endif
+        .toolbar {
+            iPadTopToolbar
         }
+#endif
         .fileImporter(isPresented: $showImporter, allowedContentTypes: [.text]) { result in
             if case let .success(filepath) = result {
                 importTrackpoints(from: filepath)
@@ -61,9 +56,6 @@ struct TrackedRoute: View {
         }
         .alert(isPresented: $showAlert) {
             Alert(title: Text(alertText))
-        }
-        .inspector(isPresented: $inspectorIsShowing) {
-            InspectorView(model: model, inspectorIsShowing: $inspectorIsShowing)
         }
         .onAppear {
             if shouldPrepareRouteOnAppear {
@@ -86,8 +78,31 @@ struct TrackedRoute: View {
         }
     }
 
+    @ViewBuilder
+    private var rootContent: some View {
+        Group {
+#if os(iOS)
+            if UIDevice.current.userInterfaceIdiom == .phone {
+                iPhoneContent
+            } else {
+                splitNavigation
+            }
+#else
+            splitNavigation
+#endif
+        }
+    }
+
     private var documentTitle: String {
         configuration?.fileURL?.lastPathComponent ?? "Ohne Titel"
+    }
+
+    private var isPhone: Bool {
+#if os(iOS)
+        UIDevice.current.userInterfaceIdiom == .phone
+#else
+        false
+#endif
     }
 
     private var isPad: Bool {
@@ -113,22 +128,51 @@ struct TrackedRoute: View {
     }
 
     @ViewBuilder
+    private func inspectorPresentation<Content: View>(for content: Content) -> some View {
+#if os(iOS)
+        if isPhone {
+            content
+                .sheet(isPresented: $inspectorIsShowing) {
+                    NavigationStack {
+                        InspectorView(model: model, inspectorIsShowing: $inspectorIsShowing)
+                            .navigationTitle("Info")
+                            .navigationBarTitleDisplayMode(.inline)
+                            .navigationBarBackButtonHidden(true)
+                            .toolbar {
+                                ToolbarItem(placement: .topBarTrailing) {
+                                    Button {
+                                        inspectorIsShowing = false
+                                    } label: {
+                                        Image(systemName: "xmark")
+                                    }
+                                }
+                            }
+                    }
+                }
+        } else {
+            content
+                .inspector(isPresented: $inspectorIsShowing) {
+                    InspectorView(model: model, inspectorIsShowing: $inspectorIsShowing)
+                }
+        }
+#else
+        content
+            .inspector(isPresented: $inspectorIsShowing) {
+                InspectorView(model: model, inspectorIsShowing: $inspectorIsShowing)
+            }
+#endif
+    }
+
+    @ViewBuilder
     private var splitNavigation: some View {
-        let content = NavigationSplitView {
+        NavigationSplitView {
             sidebarContent
                 .navigationTitle(documentTitle)
         } detail: {
             mapContent
         }
 #if os(iOS)
-        content
-            .toolbar {
-                if isPad {
-                    routeToolbar
-                }
-            }
-#else
-        content
+        .toolbar(isPad ? .hidden : .visible, for: .navigationBar)
 #endif
     }
 
@@ -160,6 +204,7 @@ struct TrackedRoute: View {
         VStack(alignment: .leading, spacing: 12) {
             if !model.subTracks.isEmpty {
                 Toggle("Show entire track", isOn: $showEntireTrack)
+                    .padding(.horizontal)
                 List(model.subTracks) { subtrack in
                     Button {
                         selectSubTrack(subtrack)
@@ -217,7 +262,6 @@ struct TrackedRoute: View {
 #if os(iOS)
         if isPad {
             content
-                .toolbar(.hidden, for: .navigationBar)
         } else {
             content
                 .toolbar {
@@ -234,6 +278,24 @@ struct TrackedRoute: View {
 
     @ToolbarContentBuilder
     private var routeToolbar: some ToolbarContent {
+        ToolbarItem {
+            Button {
+                model.requestMapFitToVisibleTrack()
+            } label: {
+                Label("Fit route", systemImage: "viewfinder")
+            }
+            .disabled(model.currentTrackpoints.isEmpty)
+        }
+        ToolbarItem {
+            Button {
+                model.toggleMapMode()
+            } label: {
+                Label(
+                    model.mapMode == .standard ? "Standard map" : "Hybrid map",
+                    systemImage: model.mapMode == .standard ? "map" : "globe.americas.fill"
+                )
+            }
+        }
         ToolbarItem {
             Button(action: exportTrackpoints) {
                 Label("Export", systemImage: "square.and.arrow.up")
@@ -253,6 +315,13 @@ struct TrackedRoute: View {
                 Label("Toggle Inspector", systemImage: "info.circle")
             }
             .disabled(model.currentTrackpoints.isEmpty)
+        }
+    }
+
+    @ToolbarContentBuilder
+    private var iPadTopToolbar: some ToolbarContent {
+        if isPad {
+            routeToolbar
         }
     }
 

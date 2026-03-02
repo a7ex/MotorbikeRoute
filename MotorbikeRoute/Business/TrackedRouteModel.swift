@@ -9,6 +9,10 @@ import Foundation
 import Combine
 import MapKit
 
+enum RouteMapMode {
+    case standard, hybrid
+}
+
 @MainActor
 final class TrackedRouteModel: ObservableObject {
     
@@ -113,6 +117,15 @@ final class TrackedRouteModel: ObservableObject {
     
     /// Is the animator emitting events
     @Published var isPlayingAnimation = false
+
+    /// Current map display mode (standard/hybrid)
+    @Published var mapMode: RouteMapMode = .standard
+
+    /// Monotonic trigger to request a map fit-to-route action from the view layer
+    @Published private(set) var mapFitRequestToken = 0
+
+    /// Altitude range of the currently selected track section (entire track or subtrack)
+    @Published private(set) var currentSectionAltitudeRange: ClosedRange<Double> = 0...1
     
     func loadRoute(with trackpoints: [[ProcessedTrackPoint]]) {
         trackpointsByTrack = trackpoints
@@ -122,7 +135,19 @@ final class TrackedRouteModel: ObservableObject {
     func showAllTracks() {
         filteredTrackPoints = allTrackPoints
     }
-    
+
+    func toggleMapMode() {
+        mapMode = (mapMode == .standard) ? .hybrid : .standard
+    }
+
+    func requestMapFitToVisibleTrack() {
+        mapFitRequestToken &+= 1
+    }
+
+    func displayRoute(at date: Date) {
+        
+    }
+
     var numberOfTrackPoints: Int {
         return trackpointsByTrack.reduce(0) { partialResult, track in
             return partialResult + track.count
@@ -155,6 +180,7 @@ final class TrackedRouteModel: ObservableObject {
     private var filteredTrackPoints = [ProcessedTrackPoint]() {
         didSet {
             coords = filteredTrackPoints.map { $0.coord }
+            currentSectionAltitudeRange = Self.altitudeRange(for: filteredTrackPoints)
         }
     }
     
@@ -170,6 +196,22 @@ final class TrackedRouteModel: ObservableObject {
 
     private func filterTracksPoints(by subTrack: SubTrack) -> [ProcessedTrackPoint] {
         return trackpointsByTrack[subTrack.id]
+    }
+
+    private static func altitudeRange(for points: [ProcessedTrackPoint]) -> ClosedRange<Double> {
+        guard let firstAltitude = points.first?.trackPoint.altitude else {
+            return 0...1
+        }
+        var minAltitude = firstAltitude
+        var maxAltitude = firstAltitude
+        for point in points.dropFirst() {
+            minAltitude = min(minAltitude, point.trackPoint.altitude)
+            maxAltitude = max(maxAltitude, point.trackPoint.altitude)
+        }
+        if minAltitude == maxAltitude {
+            return minAltitude...(minAltitude + 1)
+        }
+        return minAltitude...maxAltitude
     }
 
     nonisolated(unsafe) private static var dontUpdateSlider = false

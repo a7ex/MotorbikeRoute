@@ -68,8 +68,7 @@ extension ProcessedTrackPoint {
         coord = CLLocationCoordinate2D(latitude: trackPoint.latitude, longitude: trackPoint.longitude)
         distanceToPreviousPoint = previous?.distance(to: trackPoint) ?? 0
         let speed = Int(Self.calculateSpeed(at: trackPoint, previous: previous, next: next))
-        let date = "\(trackPoint.timestamp.formatted(date: .omitted, time: .standard)) Uhr"
-        markerText = "\(date) Uhr\n\(speed) km/h\nHöhe: \(Int(trackPoint.altitude))"
+        markerText = trackPoint.timestamp.formatted(date: .abbreviated, time: .standard)
         self.speed = speed
     }
 
