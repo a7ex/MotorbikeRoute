@@ -77,6 +77,32 @@ struct TrackedRouteModelTests {
     }
 
     @Test
+    func currentTrackpointsPrecomputeTrackRegionData() async throws {
+        let sut = TrackedRouteModel()
+        let points = await makeProcessedSubtrack(start: Date(timeIntervalSince1970: 1_700_000_000), count: 12)
+        sut.currentTrackpoints = points
+
+        let regionData = try #require(sut.currentTrackRegionData)
+        let startTime = try #require(points.first?.trackPoint.timestamp)
+        let endTime = try #require(points.last?.trackPoint.timestamp)
+        let expectedDistance = RouteStatisticsCalculator.trackLength(for: points)
+
+        #expect(regionData.startTime == startTime)
+        #expect(regionData.endTime == endTime)
+        #expect(regionData.duration == endTime.timeIntervalSince(startTime))
+        #expect(abs(regionData.distance - expectedDistance) < 0.000_001)
+        #expect(regionData.pointCount == points.count)
+    }
+
+    @Test
+    func emptyCurrentTrackpointsClearTrackRegionData() {
+        let sut = TrackedRouteModel()
+        sut.currentTrackpoints = []
+
+        #expect(sut.currentTrackRegionData == nil)
+    }
+
+    @Test
     func sliderBoundsSelectFirstAndLastTrackpoint() async {
         let sut = TrackedRouteModel()
         let points = await makeProcessedSubtrack(start: Date(timeIntervalSince1970: 1_700_000_000), count: 12)

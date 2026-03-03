@@ -16,6 +16,15 @@ enum RouteMapMode {
 @MainActor
 final class TrackedRouteModel: ObservableObject {
     
+    struct TrackRegionData: Equatable {
+        let startTime: Date
+        let endTime: Date
+        let duration: TimeInterval
+        let distance: Double
+        let averageSpeed: Double
+        let pointCount: Int
+    }
+
     struct SubTrack: Identifiable, Hashable {
         let id: Int
         let begin: Date
@@ -95,6 +104,7 @@ final class TrackedRouteModel: ObservableObject {
     @Published var currentTrackpoints = [ProcessedTrackPoint]() {
         didSet {
             currentTrackpointIndex = nil
+            currentTrackRegionData = Self.trackRegionData(for: currentTrackpoints)
         }
     }
     
@@ -126,6 +136,9 @@ final class TrackedRouteModel: ObservableObject {
 
     /// Altitude range of the currently selected track section (entire track or subtrack)
     @Published private(set) var currentSectionAltitudeRange: ClosedRange<Double> = 0...1
+
+    /// Precomputed metrics for the currently visible track section
+    @Published private(set) var currentTrackRegionData: TrackRegionData?
     
     func loadRoute(with trackpoints: [[ProcessedTrackPoint]]) {
         trackpointsByTrack = trackpoints
@@ -224,6 +237,30 @@ final class TrackedRouteModel: ObservableObject {
         return minAltitude...maxAltitude
     }
 
+    private static func trackRegionData(for points: [ProcessedTrackPoint]) -> TrackRegionData? {
+        guard let firstTime = points.first?.trackPoint.timestamp,
+              let lastTime = points.last?.trackPoint.timestamp else {
+            return nil
+        }
+
+        let startTime = min(firstTime, lastTime)
+        let endTime = max(firstTime, lastTime)
+        let duration = endTime.timeIntervalSince(startTime)
+        let distance = RouteStatisticsCalculator.trackLength(for: points)
+        let averageSpeed = duration > 0
+            ? RouteStatisticsCalculator.averageSpeed(distance: distance, interval: duration)
+            : 0
+
+        return TrackRegionData(
+            startTime: startTime,
+            endTime: endTime,
+            duration: duration,
+            distance: distance,
+            averageSpeed: averageSpeed,
+            pointCount: points.count
+        )
+    }
+
     nonisolated(unsafe) private static var dontUpdateSlider = false
     private func computeSubTracks() -> [SubTrack] {
         var subTracks = [SubTrack]()
@@ -319,14 +356,13 @@ extension TrackedRouteModel {
 
 extension TrackedRouteModel {
     func updateSliderPosition() {
-        guard let starttime = currentTrackpoints.first?.trackPoint.timestamp,
-              let endtime = currentTrackpoints.last?.trackPoint.timestamp,
+        guard let currentTrackRegionData,
               let currenttime = currentTrackpoint?.trackPoint.timestamp else {
             return
         }
         guard let ratio = RoutePlaybackCalculator.sliderRatio(
-            start: starttime,
-            end: endtime,
+            start: currentTrackRegionData.startTime,
+            end: currentTrackRegionData.endTime,
             current: currenttime,
             direction: direction
         ) else {
@@ -410,6 +446,7 @@ extension TrackedRouteModel {
               let end = currentTrackpoints.last?.trackPoint else {
             infoText = FileConstants.noRoute
             isCalculating = true
+            currentTrackLength = 0
             return
         }
 
@@ -431,30 +468,29 @@ extension TrackedRouteModel {
     }
 
     private func calculateSpeedAndUpdateInfoText() {
-        guard let startPoint = currentTrackpoints.first?.trackPoint,
-              let endPoint = currentTrackpoints.last?.trackPoint else {
+        guard let currentTrackRegionData else {
             infoText = FileConstants.noRoute
             isCalculating = true
+            currentTrackLength = 0
             return
         }
-        let fromDate = startPoint.timestamp
-        let toDate = endPoint.timestamp
-        let interval = toDate.timeIntervalSince(fromDate)
-        let distance = RouteStatisticsCalculator.trackLength(for: currentTrackpoints)
-        let speed = RouteStatisticsCalculator.averageSpeed(distance: distance, interval: interval)
-        currentTrackLength = distance / 1000.0
-        updateInfoText(from: fromDate, to: toDate, distance: distance, speed: speed)
+        currentTrackLength = currentTrackRegionData.distance / 1000.0
+        updateInfoText(for: currentTrackRegionData)
         isCalculating = false
     }
 
-    private func updateInfoText(from fromDate: Date, to toDate: Date, distance: Double, speed: Double) {
-        let fromDateString = fromDate.formatted(date: .omitted, time: .standard)
-        let endDateString = toDate.formatted(date: .omitted, time: .standard)
-        let duration = (fromDate..<toDate).formatted(.timeDuration)
-        let distanceString = (distance / 1000).formatted(.number.precision(.fractionLength(2)).rounded(rule: .up))
-        let speedString = speed.formatted(.number.precision(.fractionLength(0)).rounded(rule: .up))
+    private func updateInfoText(for trackRegionData: TrackRegionData) {
+        let fromDateString = trackRegionData.startTime.formatted(date: .omitted, time: .standard)
+        let endDateString = trackRegionData.endTime.formatted(date: .omitted, time: .standard)
+        let duration = (trackRegionData.startTime..<trackRegionData.endTime).formatted(.timeDuration)
+        let distanceString = (trackRegionData.distance / 1000).formatted(
+            .number.precision(.fractionLength(2)).rounded(rule: .up)
+        )
+        let speedString = trackRegionData.averageSpeed.formatted(
+            .number.precision(.fractionLength(0)).rounded(rule: .up)
+        )
         infoText = "\(fromDateString) - \(endDateString) (\(duration))\n" +
-        "\(distanceString) km at \(speedString) km/h (\(currentTrackpoints.count) Points)"
+        "\(distanceString) km at \(speedString) km/h (\(trackRegionData.pointCount) Points)"
     }
 }
 

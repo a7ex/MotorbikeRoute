@@ -63,15 +63,18 @@ struct RouteStatisticsView: View {
             }
         }
         .padding()
-        .onChange(of: model.currentTrackpoints) { _, newTrackPoints in
-            guard let firstItem = newTrackPoints.first?.trackPoint.timestamp,
-                  let lastItem = newTrackPoints.last?.trackPoint.timestamp else {
+        .onChange(of: model.currentTrackpoints) { _, _ in
+            guard let trackRegionData = model.currentTrackRegionData else {
                 return
             }
-            visibleLength = max(1, min(10 * 60, abs(firstItem.timeIntervalSince(lastItem))))
+            visibleLength = max(1, min(10 * 60, trackRegionData.duration))
 
-            let centeredDate = model.currentTrackpoint?.trackPoint.timestamp ?? firstItem
-            let leadingDate = leadingDate(forCenteredDate: centeredDate, start: firstItem, end: lastItem)
+            let centeredDate = model.currentTrackpoint?.trackPoint.timestamp ?? trackRegionData.startTime
+            let leadingDate = leadingDate(
+                forCenteredDate: centeredDate,
+                startTime: trackRegionData.startTime,
+                endTime: trackRegionData.endTime
+            )
             suppressNextChartScrollChange = true
             chartScrollPosition = leadingDate
         }
@@ -80,29 +83,33 @@ struct RouteStatisticsView: View {
                 suppressNextChartScrollChange = false
                 return
             }
-            guard let firstItem = model.currentTrackpoints.first?.trackPoint.timestamp,
-                  let lastItem = model.currentTrackpoints.last?.trackPoint.timestamp else {
+            guard let trackRegionData = model.currentTrackRegionData else {
                 return
             }
             chartScrollDrivenModelUpdate = true
             let previousTrackpointID = model.currentTrackpoint?.id
-            let centeredDate = centeredDate(forLeadingDate: newValue, start: firstItem, end: lastItem)
+            let centeredDate = centeredDate(
+                forLeadingDate: newValue,
+                startTime: trackRegionData.startTime,
+                endTime: trackRegionData.endTime
+            )
             model.displayRoute(at: centeredDate)
             if model.currentTrackpoint?.id == previousTrackpointID {
                 chartScrollDrivenModelUpdate = false
             }
         })
         .onAppear {
-            guard let firstItem = model.currentTrackpoints.first?.trackPoint.timestamp,
-                  let lastItem = model.currentTrackpoints.last?.trackPoint.timestamp else {
+            guard let trackRegionData = model.currentTrackRegionData else {
                 return
             }
-            if let initial = model.currentTrackpoint?.trackPoint.timestamp ??
-                model.currentTrackpoints.first?.trackPoint.timestamp {
-                let leadingDate = leadingDate(forCenteredDate: initial, start: firstItem, end: lastItem)
-                suppressNextChartScrollChange = true
-                chartScrollPosition = leadingDate
-            }
+            let initial = model.currentTrackpoint?.trackPoint.timestamp ?? trackRegionData.startTime
+            let leadingDate = leadingDate(
+                forCenteredDate: initial,
+                startTime: trackRegionData.startTime,
+                endTime: trackRegionData.endTime
+            )
+            suppressNextChartScrollChange = true
+            chartScrollPosition = leadingDate
         }
     }
 
@@ -120,21 +127,20 @@ struct RouteStatisticsView: View {
         centerMarkerOverlay(chartProxy)
             .onChange(of: model.currentTrackpoint) { _, newTrackPoint in
                 guard let timeStamp = newTrackPoint?.trackPoint.timestamp,
-                      let firstItem = model.currentTrackpoints.first?.trackPoint.timestamp,
-                      let lastItem = model.currentTrackpoints.last?.trackPoint.timestamp else {
+                      let trackRegionData = model.currentTrackRegionData else {
                     return
                 }
 
-                let startTime = min(firstItem, lastItem)
-                let endTime = max(firstItem, lastItem)
+                let startTime = trackRegionData.startTime
+                let endTime = trackRegionData.endTime
 
                 if chartScrollDrivenModelUpdate {
                     chartScrollDrivenModelUpdate = false
                 } else {
                     let leadingDate = leadingDate(
                         forCenteredDate: timeStamp,
-                        start: startTime,
-                        end: endTime
+                        startTime: startTime,
+                        endTime: endTime
                     )
                     if leadingDate != chartScrollPosition {
                         suppressNextChartScrollChange = true
@@ -156,9 +162,7 @@ struct RouteStatisticsView: View {
             }
     }
 
-    private func centeredDate(forLeadingDate leadingDate: Date, start: Date, end: Date) -> Date {
-        let startTime = min(start, end)
-        let endTime = max(start, end)
+    private func centeredDate(forLeadingDate leadingDate: Date, startTime: Date, endTime: Date) -> Date {
         let centeredDate = leadingDate.addingTimeInterval(visibleLength / 2)
         if centeredDate < startTime {
             return startTime
@@ -169,9 +173,7 @@ struct RouteStatisticsView: View {
         return centeredDate
     }
 
-    private func leadingDate(forCenteredDate centeredDate: Date, start: Date, end: Date) -> Date {
-        let startTime = min(start, end)
-        let endTime = max(start, end)
+    private func leadingDate(forCenteredDate centeredDate: Date, startTime: Date, endTime: Date) -> Date {
         let proposedLeadingDate = centeredDate.addingTimeInterval(visibleLength / -2)
         let maxLeadingDate = endTime.addingTimeInterval(-visibleLength)
         if maxLeadingDate <= startTime {
