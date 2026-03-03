@@ -145,7 +145,17 @@ final class TrackedRouteModel: ObservableObject {
     }
 
     func displayRoute(at date: Date) {
-        
+        guard let targetIndex = RoutePlaybackCalculator.nearestTrackIndex(
+            in: currentTrackpoints,
+            targetDate: date
+        ) else {
+            return
+        }
+        guard currentTrackpointIndex != targetIndex else { return }
+        let point = currentTrackpoints[targetIndex]
+        currentTrackpoint = point
+        currentTrackpointIndex = targetIndex
+        markerText = point.markerText
     }
 
     var numberOfTrackPoints: Int {

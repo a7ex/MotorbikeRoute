@@ -16,6 +16,9 @@ struct RouteStatisticsView: View {
     @State private var centeredMarkerOverlayLeft = CGFloat(0)
     @State private var visibleLength: TimeInterval = 10 * 60
 
+    @State private var chartScrollDrivenModelUpdate = false
+    @State private var suppressNextChartScrollChange = false
+
     var body: some View {
         VStack(alignment: .leading) {
             Text("Speed:")
@@ -54,7 +57,7 @@ struct RouteStatisticsView: View {
                 .chartScrollPosition(x: $chartScrollPosition)
                 .chartYAxis(.visible)
                 .chartOverlay(alignment: .topLeading) { chartProxy in
-                    interactiveCenterOverlay(chartProxy)
+                    centerMarkerOverlay(chartProxy)
                         .allowsHitTesting(false)
                 }
             }
@@ -65,12 +68,40 @@ struct RouteStatisticsView: View {
                   let lastItem = newTrackPoints.last?.trackPoint.timestamp else {
                 return
             }
-            visibleLength = min(10 * 60, abs(firstItem.timeIntervalSince(lastItem)))
+            visibleLength = max(1, min(10 * 60, abs(firstItem.timeIntervalSince(lastItem))))
+
+            let centeredDate = model.currentTrackpoint?.trackPoint.timestamp ?? firstItem
+            let leadingDate = leadingDate(forCenteredDate: centeredDate, start: firstItem, end: lastItem)
+            suppressNextChartScrollChange = true
+            chartScrollPosition = leadingDate
         }
+        .onChange(of: chartScrollPosition, { _, newValue in
+            guard suppressNextChartScrollChange == false else {
+                suppressNextChartScrollChange = false
+                return
+            }
+            guard let firstItem = model.currentTrackpoints.first?.trackPoint.timestamp,
+                  let lastItem = model.currentTrackpoints.last?.trackPoint.timestamp else {
+                return
+            }
+            chartScrollDrivenModelUpdate = true
+            let previousTrackpointID = model.currentTrackpoint?.id
+            let centeredDate = centeredDate(forLeadingDate: newValue, start: firstItem, end: lastItem)
+            model.displayRoute(at: centeredDate)
+            if model.currentTrackpoint?.id == previousTrackpointID {
+                chartScrollDrivenModelUpdate = false
+            }
+        })
         .onAppear {
+            guard let firstItem = model.currentTrackpoints.first?.trackPoint.timestamp,
+                  let lastItem = model.currentTrackpoints.last?.trackPoint.timestamp else {
+                return
+            }
             if let initial = model.currentTrackpoint?.trackPoint.timestamp ??
                 model.currentTrackpoints.first?.trackPoint.timestamp {
-                chartScrollPosition = initial
+                let leadingDate = leadingDate(forCenteredDate: initial, start: firstItem, end: lastItem)
+                suppressNextChartScrollChange = true
+                chartScrollPosition = leadingDate
             }
         }
     }
@@ -93,10 +124,24 @@ struct RouteStatisticsView: View {
                       let lastItem = model.currentTrackpoints.last?.trackPoint.timestamp else {
                     return
                 }
-                chartScrollPosition = timeStamp.addingTimeInterval(visibleLength / -2)
 
                 let startTime = min(firstItem, lastItem)
                 let endTime = max(firstItem, lastItem)
+
+                if chartScrollDrivenModelUpdate {
+                    chartScrollDrivenModelUpdate = false
+                } else {
+                    let leadingDate = leadingDate(
+                        forCenteredDate: timeStamp,
+                        start: startTime,
+                        end: endTime
+                    )
+                    if leadingDate != chartScrollPosition {
+                        suppressNextChartScrollChange = true
+                        chartScrollPosition = leadingDate
+                    }
+                }
+
                 let centerH = chartProxy.position(forX: startTime.addingTimeInterval(visibleLength / 2)) ?? 0
 
                 if timeStamp.timeIntervalSince(startTime) < visibleLength / 2 {
@@ -109,6 +154,36 @@ struct RouteStatisticsView: View {
                     centeredMarkerOverlayLeft = centerH
                 }
             }
+    }
+
+    private func centeredDate(forLeadingDate leadingDate: Date, start: Date, end: Date) -> Date {
+        let startTime = min(start, end)
+        let endTime = max(start, end)
+        let centeredDate = leadingDate.addingTimeInterval(visibleLength / 2)
+        if centeredDate < startTime {
+            return startTime
+        }
+        if centeredDate > endTime {
+            return endTime
+        }
+        return centeredDate
+    }
+
+    private func leadingDate(forCenteredDate centeredDate: Date, start: Date, end: Date) -> Date {
+        let startTime = min(start, end)
+        let endTime = max(start, end)
+        let proposedLeadingDate = centeredDate.addingTimeInterval(visibleLength / -2)
+        let maxLeadingDate = endTime.addingTimeInterval(-visibleLength)
+        if maxLeadingDate <= startTime {
+            return startTime
+        }
+        if proposedLeadingDate < startTime {
+            return startTime
+        }
+        if proposedLeadingDate > maxLeadingDate {
+            return maxLeadingDate
+        }
+        return proposedLeadingDate
     }
 }
 
