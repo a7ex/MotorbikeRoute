@@ -14,6 +14,10 @@ struct RouteStatisticsView: View {
 
     @State private var chartScrollPosition: Date = .now
     @State private var centeredMarkerOverlayLeft = CGFloat(0)
+    @State private var currentSpeed = 0
+    @State private var centeredMarkerOverlaySpeedTop = CGFloat(0)
+    @State private var centeredMarkerOverlayAltitudeTop = CGFloat(0)
+    @State private var currentAltitude = 0.0
     @State private var visibleLength: TimeInterval = 10 * 60
 
     @State private var chartScrollDrivenModelUpdate = false
@@ -37,7 +41,10 @@ struct RouteStatisticsView: View {
                 .chartScrollPosition(x: $chartScrollPosition)
                 .chartYAxis(.visible)
                 .chartOverlay(alignment: .topLeading) { chartProxy in
-                    interactiveCenterOverlay(chartProxy)
+                    verticalCrosshairLineOverlay(chartProxy)
+                }
+                .chartOverlay(alignment: .topLeading) { chartProxy in
+                    horizontalSpeedCrosshairLineOverlay(chartProxy)
                 }
             }
             Text("Height:")
@@ -57,8 +64,10 @@ struct RouteStatisticsView: View {
                 .chartScrollPosition(x: $chartScrollPosition)
                 .chartYAxis(.visible)
                 .chartOverlay(alignment: .topLeading) { chartProxy in
-                    centerMarkerOverlay(chartProxy)
-                        .allowsHitTesting(false)
+                    verticalCrosshairLineOverlay(chartProxy)
+                }
+                .chartOverlay(alignment: .topLeading) { chartProxy in
+                    horizontalAltitudeCrosshairLineOverlay(chartProxy)
                 }
             }
         }
@@ -113,18 +122,8 @@ struct RouteStatisticsView: View {
         }
     }
 
-    @ViewBuilder
-    private func centerMarkerOverlay(_ chartProxy: ChartProxy) -> some View {
-        Rectangle()
-            .fill(.gray)
-            .frame(width: 2, height: chartProxy.plotSize.height)
-            .offset(x: centeredMarkerOverlayLeft)
-            .allowsHitTesting(false)
-    }
-
-    @ViewBuilder
-    private func interactiveCenterOverlay(_ chartProxy: ChartProxy) -> some View {
-        centerMarkerOverlay(chartProxy)
+    private func verticalCrosshairLineOverlay(_ chartProxy: ChartProxy) -> some View {
+        verticalCrosshairLine(chartProxy)
             .onChange(of: model.currentTrackpoint) { _, newTrackPoint in
                 guard let timeStamp = newTrackPoint?.trackPoint.timestamp,
                       let trackRegionData = model.currentTrackRegionData else {
@@ -162,6 +161,46 @@ struct RouteStatisticsView: View {
             }
     }
 
+    private func verticalCrosshairLine(_ chartProxy: ChartProxy) -> some View {
+        Rectangle()
+            .fill(.gray)
+            .frame(width: 2, height: chartProxy.plotSize.height)
+            .offset(x: centeredMarkerOverlayLeft)
+            .allowsHitTesting(false)
+    }
+
+    private func horizontalSpeedCrosshairLineOverlay(_ chartProxy: ChartProxy) -> some View {
+        horizontalCrosshairLine(chartProxy, isAltitude: false)
+            .onChange(of: model.currentTrackpoint) { _, newTrackPoint in
+                currentSpeed = newTrackPoint?.speed ?? 0
+                withAnimation {
+                    centeredMarkerOverlaySpeedTop = chartProxy.position(forY: currentSpeed) ?? 0
+                }
+            }
+    }
+
+    private func horizontalAltitudeCrosshairLineOverlay(_ chartProxy: ChartProxy) -> some View {
+        horizontalCrosshairLine(chartProxy, isAltitude: true)
+            .onChange(of: model.currentTrackpoint) { _, newTrackPoint in
+                currentAltitude = newTrackPoint?.trackPoint.altitude ?? 0
+                centeredMarkerOverlayAltitudeTop = (chartProxy.position(forY: currentAltitude) ?? 0)
+            }
+    }
+
+    private func horizontalCrosshairLine(_ chartProxy: ChartProxy, isAltitude: Bool) -> some View {
+        Rectangle()
+            .fill(.gray)
+            .frame(width: screenWithOfChart(for: model.currentTrackRegionData, in: chartProxy), height: 2)
+            .offset(y: isAltitude ? centeredMarkerOverlayAltitudeTop : centeredMarkerOverlaySpeedTop)
+            .overlay(alignment: .topTrailing) {
+                Text(verbatim: isAltitude ? "\(Int(currentAltitude))" : "\(currentSpeed)")
+                    .background(.thinMaterial)
+                    .offset(x: 22, y: isAltitude ? centeredMarkerOverlayAltitudeTop : centeredMarkerOverlaySpeedTop - 8)
+
+            }
+            .allowsHitTesting(false)
+    }
+
     private func centeredDate(forLeadingDate leadingDate: Date, startTime: Date, endTime: Date) -> Date {
         let centeredDate = leadingDate.addingTimeInterval(visibleLength / 2)
         if centeredDate < startTime {
@@ -186,6 +225,21 @@ struct RouteStatisticsView: View {
             return maxLeadingDate
         }
         return proposedLeadingDate
+    }
+
+    private func screenWithOfChart(for trackRegion: TrackedRouteModel.TrackRegionData?, in chartProxy: ChartProxy) -> CGFloat {
+        guard let trackRegion else {
+            return 0
+        }
+        return visibleBounds(for: trackRegion, in: chartProxy).width
+    }
+
+    private func visibleBounds(for trackRegion: TrackedRouteModel.TrackRegionData, in chartProxy: ChartProxy) -> CGRect {
+        guard let width = chartProxy.position(forX: trackRegion.startTime.addingTimeInterval(visibleLength)) else {
+            return .zero
+        }
+        let height = chartProxy.plotSize.height
+        return CGRect(origin: .zero, size: CGSize(width: width, height: height))
     }
 }
 
