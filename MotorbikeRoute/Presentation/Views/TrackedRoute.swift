@@ -179,23 +179,34 @@ struct TrackedRoute: View {
     #if os(iOS)
     @ViewBuilder
     private var iPhoneContent: some View {
-        VStack(spacing: 16) {
-            NavigationLink {
-                mapContent
-            } label: {
-                Label("Show on map", systemImage: "map")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.borderedProminent)
+        ZStack {
+            iPhoneLandingBackground
 
-            Button(action: toggleTracking) {
-                Label(recordingButtonTitle, systemImage: recordingButtonIcon)
-                    .frame(maxWidth: .infinity)
+            VStack(alignment: .leading, spacing: 0) {
+                iPhoneLandingHeader
+
+                Spacer()
+
+                Button(action: toggleTracking) {
+                    VStack(spacing: 6) {
+                        Image(systemName: recordingButtonIcon)
+                            .imageScale(.large)
+                            .font(.title)
+                        Text(recordingButtonTitle)
+                            .font(.title2)
+                            .bold()
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 132)
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(.white)
+                .background(iPhoneRecordButtonBackground, in: .rect(cornerRadius: 28))
             }
-            .buttonStyle(.bordered)
+            .padding(.horizontal, 20)
+            .padding(.top, 24)
+            .padding(.bottom, 20)
         }
-        .padding(.horizontal, 20)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
     #endif
 
@@ -332,6 +343,145 @@ struct TrackedRoute: View {
     }
 
     #if os(iOS)
+    @ViewBuilder
+    private var iPhoneLandingBackground: some View {
+        ZStack {
+            LinearGradient(
+                colors: [
+                    Color(red: 0.09, green: 0.12, blue: 0.20),
+                    Color(red: 0.10, green: 0.28, blue: 0.29),
+                    Color(red: 0.06, green: 0.18, blue: 0.12)
+                ],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+
+            Circle()
+                .fill(.white.opacity(0.16))
+                .frame(width: 240)
+                .blur(radius: 6)
+                .offset(x: 100, y: -280)
+
+            Circle()
+                .fill(.white.opacity(0.1))
+                .frame(width: 180)
+                .blur(radius: 3)
+                .offset(x: -120, y: -170)
+        }
+        .ignoresSafeArea()
+    }
+
+    @ViewBuilder
+    private var iPhoneLandingHeader: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 12) {
+                Image("LandingBikeMark")
+                    .renderingMode(.template)
+                    .resizable()
+                    .scaledToFit()
+                    .foregroundStyle(Color.white.opacity(0.78))
+                    .frame(width: 48, height: 32)
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(appDisplayName)
+                        .font(.headline)
+                        .bold()
+                    Text("Private by design")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+
+                Spacer()
+            }
+
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Ready for the Ride")
+                        .font(.title)
+                        .bold()
+                    Text(locationObserver.isTracking ? "Recording active" : "Record first, review later on map.")
+                        .font(.headline)
+                }
+
+                Spacer()
+
+                ZStack {
+                    Circle()
+                        .fill(.white.opacity(0.2))
+                        .frame(width: 54, height: 54)
+                    Image(systemName: locationObserver.isTracking ? "dot.radiowaves.left.and.right" : "road.lanes")
+                        .font(.title3)
+                }
+            }
+
+            Text("\(trackpoints.count) points stored")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+
+            if locationObserver.isTracking == false {
+                NavigationLink {
+                    mapContent
+                } label: {
+                    Label("Show map", systemImage: "map")
+                        .font(.headline)
+                        .bold()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.86)
+                        .frame(maxWidth: .infinity, minHeight: 50)
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(.white)
+                .background(
+                    LinearGradient(
+                        colors: [ciGreenDark, ciGreenLight],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    ),
+                    in: .rect(cornerRadius: 14)
+                )
+            }
+        }
+        .padding(20)
+        .background(.ultraThinMaterial, in: .rect(cornerRadius: 28))
+        .overlay {
+            RoundedRectangle(cornerRadius: 28, style: .continuous)
+                .fill(Color.accentColor.opacity(0.16))
+                .allowsHitTesting(false)
+        }
+        .overlay {
+            RoundedRectangle(cornerRadius: 28, style: .continuous)
+                .stroke(.white.opacity(0.18), lineWidth: 1)
+                .allowsHitTesting(false)
+        }
+    }
+
+    private var appDisplayName: String {
+        if let displayName = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String,
+           displayName.isEmpty == false {
+            return displayName
+        }
+        if let bundleName = Bundle.main.object(forInfoDictionaryKey: kCFBundleNameKey as String) as? String,
+           bundleName.isEmpty == false {
+            return bundleName
+        }
+        return "Motorbike Route"
+    }
+
+    private var iPhoneRecordButtonBackground: LinearGradient {
+        let colors = locationObserver.isTracking
+            ? [Color(red: 0.78, green: 0.24, blue: 0.14), Color(red: 0.93, green: 0.45, blue: 0.15)]
+            : [Color(red: 0.70, green: 0.05, blue: 0.12), Color(red: 0.91, green: 0.18, blue: 0.17)]
+        return LinearGradient(colors: colors, startPoint: .leading, endPoint: .trailing)
+    }
+
+    private var ciGreenLight: Color {
+        Color(red: 0.12, green: 0.63, blue: 0.36)
+    }
+
+    private var ciGreenDark: Color {
+        Color(red: 0.07, green: 0.40, blue: 0.23)
+    }
+
     private var recordingButtonTitle: String {
         if locationObserver.isTracking {
             return "Pause recording"

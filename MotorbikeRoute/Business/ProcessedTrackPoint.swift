@@ -99,8 +99,8 @@ extension ProcessedTrackPoint {
         // the store for all points / all subTracks
         var processedData = [[ProcessedTrackPoint]]()
 
-        // if there is only one point, it is not a track
-        guard cnt > 1 else {
+        // For tiny samples we skip processing entirely to avoid unstable split/smoothing logic.
+        guard cnt >= 4 else {
             progressPublisher?.send(completion: .finished)
             return processedData
         }
@@ -122,7 +122,7 @@ extension ProcessedTrackPoint {
 
         var possibleSplit = [Int]()
 
-        for index in 1...(cnt - 2) {
+        for index in 1..<(cnt - 1) {
             // If the time distance between two consecutive points is more than 90 seconds, we split into a subtrack
             if trackpoints[index].timestamp.timeIntervalSince(currentPoint.timestamp) > 90 {
                 // a subtrack with less than 10 points is just discarded

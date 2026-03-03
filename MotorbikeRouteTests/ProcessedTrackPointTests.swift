@@ -31,6 +31,31 @@ struct ProcessedTrackPointTests {
     }
 
     @Test
+    func processedTrackpointsReturnsEmptyForFewerThanFourPoints() async {
+        let start = Date(timeIntervalSince1970: 1_700_000_000)
+        let twoPoints = makeLinearTrack(
+            start: start,
+            count: 2,
+            interval: 1,
+            startLatitude: 50.0,
+            startLongitude: 8.0
+        )
+        let threePoints = makeLinearTrack(
+            start: start,
+            count: 3,
+            interval: 1,
+            startLatitude: 50.0,
+            startLongitude: 8.0
+        )
+
+        let twoPointOutput = await ProcessedTrackPoint.processedTrackpoints(from: twoPoints)
+        let threePointOutput = await ProcessedTrackPoint.processedTrackpoints(from: threePoints)
+
+        #expect(twoPointOutput.isEmpty)
+        #expect(threePointOutput.isEmpty)
+    }
+
+    @Test
     func processedTrackpointsSortsInputByTimestamp() async {
         let start = Date(timeIntervalSince1970: 1_700_000_000)
         var input = makeLinearTrack(start: start, count: 12, interval: 1, startLatitude: 50.0, startLongitude: 8.0)

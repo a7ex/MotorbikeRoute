@@ -43,11 +43,13 @@ final class TrackedRouteModel: ObservableObject {
     struct AnimationData {
         let startDate: Date
         let firstTrackPoint: ProcessedTrackPoint
+        let initialTimeOffset: TimeInterval
         
         static var dummy: AnimationData {
             return AnimationData(
                 startDate: Date(),
-                firstTrackPoint: ProcessedTrackPoint.dummy
+                firstTrackPoint: ProcessedTrackPoint.dummy,
+                initialTimeOffset: 0
             )
         }
     }
@@ -317,18 +319,26 @@ extension TrackedRouteModel {
         let animationPointCount = animationTrackpoints.count
         isPlayingAnimation = true
         let timeSpan = end.trackPoint.timestamp.timeIntervalSince(start.trackPoint.timestamp)
-        let currentSliderValue = direction == .leftToRight ? sliderValue : 1 - sliderValue
-        let startDate = Date().addingTimeInterval(timeSpan * currentSliderValue * -1)
+        let normalizedSliderValue = direction == .leftToRight ? sliderValue : 1 - sliderValue
+        let currentSliderValue = max(0, min(1, normalizedSliderValue))
+        let initialTimeOffset = timeSpan * currentSliderValue
         animationData = AnimationData(
-            startDate: startDate,
-            firstTrackPoint: start
+            startDate: Date(),
+            firstTrackPoint: start,
+            initialTimeOffset: initialTimeOffset
         )
         animatorTimer = Timer.scheduledTimer(withTimeInterval: 0.03, repeats: true) { [weak self] _ in
             guard let self else { return }
             let date = Date()
-            let speedFactor = currentTrackLength
-            let current = date.timeIntervalSince(self.animationData.startDate) * speedFactor
-            let targetDate = animationData.firstTrackPoint.trackPoint.timestamp.addingTimeInterval(current)
+            let speedFactor = max(self.currentTrackLength, 0.01)
+            let elapsed = date.timeIntervalSince(self.animationData.startDate)
+            let current = self.animationData.initialTimeOffset + (elapsed * speedFactor)
+            let targetDate = self.animationData.firstTrackPoint.trackPoint.timestamp.addingTimeInterval(current)
+            if targetDate >= end.trackPoint.timestamp {
+                self.sliderValue = self.direction == .leftToRight ? 1 : 0
+                self.stopAnimation()
+                return
+            }
 
             guard let targetIndex = RoutePlaybackCalculator.nearestTrackIndex(
                 in: animationTrackpoints,
@@ -336,11 +346,13 @@ extension TrackedRouteModel {
             ) else {
                 return
             }
-            if targetIndex == 0 || targetIndex >= animationPointCount - 1 {
+            if targetIndex >= animationPointCount - 1 {
+                self.sliderValue = self.direction == .leftToRight ? 1 : 0
                 self.stopAnimation()
+                return
             }
-            let ratio = Double(targetIndex) / Double(animationPointCount)
-            sliderValue = direction == .leftToRight ? ratio : 1 - ratio
+            let ratio = Double(targetIndex) / Double(max(1, animationPointCount - 1))
+            self.sliderValue = self.direction == .leftToRight ? ratio : 1 - ratio
         }
     }
 

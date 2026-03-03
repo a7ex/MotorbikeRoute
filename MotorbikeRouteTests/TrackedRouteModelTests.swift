@@ -156,6 +156,23 @@ struct TrackedRouteModelTests {
     }
 
     @Test
+    func animationFromTrackStartDoesNotStopImmediately() async throws {
+        let sut = TrackedRouteModel()
+        let points = await makeProcessedSubtrack(start: Date(timeIntervalSince1970: 1_700_000_000), count: 120)
+        sut.currentTrackpoints = points
+        sut.direction = .leftToRight
+        sut.sliderValue = 0
+
+        sut.toggleAnimation()
+        try await Task.sleep(for: .milliseconds(120))
+
+        #expect(sut.isPlayingAnimation == true)
+
+        sut.toggleAnimation()
+        #expect(sut.isPlayingAnimation == false)
+    }
+
+    @Test
     func newRouteSecondInvocationCancelsFirstAndAppliesLatestData() async throws {
         let sut = TrackedRouteModel()
         let firstRaw = makeRawTrackPoints(start: Date(timeIntervalSince1970: 1_700_000_000), count: 6_000)
