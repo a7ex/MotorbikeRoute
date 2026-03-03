@@ -18,10 +18,8 @@ struct InspectorView: View {
                 switch inspectorType {
                 case 1:
                     RouteStatisticsView(model: model, inspectorIsShowing: $inspectorIsShowing)
-                      .inspectorColumnWidth(min: 200, ideal: 400, max: 600)
                 default:
                     TrackpointListView(model: model)
-                    .inspectorColumnWidth(min: 200, ideal: 400, max: 600)
                 }
                 
             }

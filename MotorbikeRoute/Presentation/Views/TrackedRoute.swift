@@ -36,6 +36,10 @@ struct TrackedRoute: View {
     @State private var showAlert = false
     @State private var alertText = "An error occurred"
 
+    private let inspectorMinWidth: CGFloat = 100
+    private let inspectorIdealWidth: CGFloat = 200
+    private let inspectorMaxWidth: CGFloat = 500
+
     var body: some View {
         inspectorPresentation(for: rootContent)
 #if os(iOS)
@@ -153,12 +157,14 @@ struct TrackedRoute: View {
             content
                 .inspector(isPresented: $inspectorIsShowing) {
                     InspectorView(model: model, inspectorIsShowing: $inspectorIsShowing)
+                        .inspectorColumnWidth(min: inspectorMinWidth, ideal: inspectorIdealWidth, max: inspectorMaxWidth)
                 }
         }
 #else
         content
             .inspector(isPresented: $inspectorIsShowing) {
                 InspectorView(model: model, inspectorIsShowing: $inspectorIsShowing)
+                    .inspectorColumnWidth(min: inspectorMinWidth, ideal: inspectorIdealWidth, max: inspectorMaxWidth)
             }
 #endif
     }
