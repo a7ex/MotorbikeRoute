@@ -19,24 +19,12 @@ So it will always use the latest OS version as deployment target, just because I
 
 ## Screenshots
 
-<a href="screens/macOS.png">
-  <img src="screens/macOS.png" alt="MacOS" style="max-height: 240px; width: auto; height: auto;">
-</a>
-<a href="screens/ios1.jpg">
-  <img src="screens/ios1.jpg" alt="iOS 1" style="max-height: 240px; width: auto; height: auto;">
-</a>
-<a href="screens/ios2.jpg">
-  <img src="screens/ios2.jpg" alt="iOS 2" style="max-height: 240px; width: auto; height: auto;">
-</a>
-<a href="screens/ios3.jpg">
-  <img src="screens/ios3.jpg" alt="iOS 3" style="max-height: 240px; width: auto; height: auto;">
-</a>
-<a href="screens/ios4.jpg">
-  <img src="screens/ios4.jpg" alt="iOS 4" style="max-height: 240px; width: auto; height: auto;">
-</a>
-<a href="screens/ios5.jpg">
-  <img src="screens/ios5.jpg" alt="iOS 5" style="max-height: 240px; width: auto; height: auto;">
-</a>
+<img src="screens/macOS.png" alt="MacOS" style="max-height: 240px; width: auto; height: auto;">
+<img src="screens/ios1.jpg" alt="iOS 1" style="max-height: 240px; width: auto; height: auto;">
+<img src="screens/ios2.jpg" alt="iOS 2" style="max-height: 240px; width: auto; height: auto;">
+<img src="screens/ios3.jpg" alt="iOS 3" style="max-height: 240px; width: auto; height: auto;">
+<img src="screens/ios4.jpg" alt="iOS 4" style="max-height: 240px; width: auto; height: auto;">
+<img src="screens/ios5.jpg" alt="iOS 5" style="max-height: 240px; width: auto; height: auto;">
 
 ## Quick start
 - Open `MotorbikeRoute.xcodeproj` in Xcode.
