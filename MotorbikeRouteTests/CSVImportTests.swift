@@ -119,12 +119,14 @@ struct CSVImportTests {
     private static let secondsFormat = Date.VerbatimFormatStyle(
         format: "\(year: .defaultDigits)-\(month: .twoDigits)-\(day: .twoDigits) \(hour: .twoDigits(clock: .twentyFourHour, hourCycle: .zeroBased)):\(minute: .twoDigits):\(second: .twoDigits) \(timeZone: .iso8601(.short))",
         locale: Locale(identifier: "en_US_POSIX"),
-        timeZone: TimeZone(secondsFromGMT: 0)!
+        timeZone: TimeZone(secondsFromGMT: 0)!,
+        calendar: .current
     )
 
     private static let fractionalFormat = Date.VerbatimFormatStyle(
         format: "\(year: .defaultDigits)-\(month: .twoDigits)-\(day: .twoDigits) \(hour: .twoDigits(clock: .twentyFourHour, hourCycle: .zeroBased)):\(minute: .twoDigits):\(second: .twoDigits).\(secondFraction: .fractional(4)) \(timeZone: .iso8601(.short))",
         locale: Locale(identifier: "en_US_POSIX"),
-        timeZone: TimeZone(secondsFromGMT: 0)!
+        timeZone: TimeZone(secondsFromGMT: 0)!,
+        calendar: .current
     )
 }
