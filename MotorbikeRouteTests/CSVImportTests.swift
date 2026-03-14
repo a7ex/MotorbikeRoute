@@ -9,7 +9,7 @@ struct CSVImportTests {
         let csv = makeCSV(
             start: start,
             count: 12,
-            dateFormatter: Self.secondsFormatter
+            dateFormat: Self.secondsFormat
         )
 
         let parsed = await [[ProcessedTrackPoint]](csvString: csv)
@@ -18,20 +18,20 @@ struct CSVImportTests {
     }
 
     @Test
-    func csvStringInitParsesWithFractionalSeconds() async {
+    func csvStringInitParsesWithFractionalSeconds() async throws {
         let start = Date(timeIntervalSince1970: 1_700_000_000)
         let csv = makeCSV(
             start: start,
             count: 12,
-            dateFormatter: Self.fractionalFormatter
+            dateFormat: Self.fractionalFormat
         )
 
         let parsed = await [[ProcessedTrackPoint]](csvString: csv)
 
         #expect(parsed.count == 1)
-        let firstSegment = parsed.first
-        #expect(firstSegment?.count == 12)
-        #expect(firstSegment?.first?.trackPoint.timestamp == start)
+        let firstSegment = try #require(parsed.first)
+        #expect(firstSegment.count == 12)
+        #expect(firstSegment.first?.trackPoint.timestamp == start)
     }
 
     @Test
@@ -49,22 +49,22 @@ struct CSVImportTests {
     }
 
     @Test
-    func csvStringInitSkipsMalformedLinesAndParsesValidRows() async {
+    func csvStringInitSkipsMalformedLinesAndParsesValidRows() async throws {
         let start = Date(timeIntervalSince1970: 1_700_000_000)
         let validCSV = makeCSV(
             start: start,
             count: 12,
-            dateFormatter: Self.fractionalFormatter
+            dateFormat: Self.fractionalFormat
         )
         let malformed = "this is not a csv row"
-        let invalidNumber = "\(Self.fractionalFormatter.string(from: start))\tnot-a-number\t8.0\t100.0"
+        let invalidNumber = "\(start.formatted(Self.fractionalFormat))\tnot-a-number\t8.0\t100.0"
         let csv = ([malformed] + validCSV.components(separatedBy: "\n") + [invalidNumber]).joined(separator: "\n")
 
         let parsed = await [[ProcessedTrackPoint]](csvString: csv)
 
         #expect(parsed.count == 1)
-        let firstSegment = parsed.first
-        #expect(firstSegment?.count == 12)
+        let firstSegment = try #require(parsed.first)
+        #expect(firstSegment.count == 12)
     }
 
     @Test
@@ -88,21 +88,19 @@ struct CSVImportTests {
         let csv = processed.csvRepresentation
         let firstLine = try #require(csv.components(separatedBy: "\n").first)
 
-        let pattern = #"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{4} [+-]\d{4}\t"#
-        let range = NSRange(firstLine.startIndex..<firstLine.endIndex, in: firstLine)
-        let regex = try NSRegularExpression(pattern: pattern)
+        let pattern = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{4} [+-]\d{4}\t/
 
-        #expect(regex.firstMatch(in: firstLine, range: range) != nil)
+        #expect(firstLine.contains(pattern))
     }
 
-    private func makeCSV(start: Date, count: Int, dateFormatter: DateFormatter) -> String {
+    private func makeCSV(start: Date, count: Int, dateFormat: Date.VerbatimFormatStyle) -> String {
         var lines = [String]()
         for idx in 0..<count {
             let date = start.addingTimeInterval(Double(idx))
             let latitude = 50.0 + (Double(idx) * 0.001)
             let longitude = 8.0 + (Double(idx) * 0.001)
             let altitude = 100.0 + Double(idx)
-            lines.append("\(dateFormatter.string(from: date))\t\(latitude)\t\(longitude)\t\(altitude)")
+            lines.append("\(date.formatted(dateFormat))\t\(latitude)\t\(longitude)\t\(altitude)")
         }
         return lines.joined(separator: "\n")
     }
@@ -118,19 +116,15 @@ struct CSVImportTests {
         }
     }
 
-    private static let secondsFormatter: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.timeZone = TimeZone(secondsFromGMT: 0)
-        formatter.dateFormat = "yyyy-MM-dd HH:mm:ss Z"
-        return formatter
-    }()
+    private static let secondsFormat = Date.VerbatimFormatStyle(
+        format: "\(year: .defaultDigits)-\(month: .twoDigits)-\(day: .twoDigits) \(hour: .twoDigits(clock: .twentyFourHour, hourCycle: .zeroBased)):\(minute: .twoDigits):\(second: .twoDigits) \(timeZone: .iso8601(.short))",
+        locale: Locale(identifier: "en_US_POSIX"),
+        timeZone: TimeZone(secondsFromGMT: 0)!
+    )
 
-    private static let fractionalFormatter: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.timeZone = TimeZone(secondsFromGMT: 0)
-        formatter.dateFormat = "yyyy-MM-dd HH:mm:ss.SSSS Z"
-        return formatter
-    }()
+    private static let fractionalFormat = Date.VerbatimFormatStyle(
+        format: "\(year: .defaultDigits)-\(month: .twoDigits)-\(day: .twoDigits) \(hour: .twoDigits(clock: .twentyFourHour, hourCycle: .zeroBased)):\(minute: .twoDigits):\(second: .twoDigits).\(secondFraction: .fractional(4)) \(timeZone: .iso8601(.short))",
+        locale: Locale(identifier: "en_US_POSIX"),
+        timeZone: TimeZone(secondsFromGMT: 0)!
+    )
 }

@@ -19,7 +19,7 @@ struct TrackedRoute: View {
     private var trackpoints: [TrackPoint]
 
 #if os(iOS)
-    @StateObject private var locationObserver = LocationObserver()
+    @State private var locationObserver = LocationObserver()
 #endif
 
     @StateObject private var model = TrackedRouteModel()
@@ -524,6 +524,7 @@ struct TrackedRoute: View {
                         self.modelContext.insert(point.trackPoint)
                     }
                 }
+                try? self.modelContext.save()
                 model.loadRoute(with: tracks)
             } catch {
                 self.alertText = error.localizedDescription
@@ -536,5 +537,6 @@ struct TrackedRoute: View {
         for trackpoint in trackpoints {
             modelContext.delete(trackpoint)
         }
+        try? modelContext.save()
     }
 }
