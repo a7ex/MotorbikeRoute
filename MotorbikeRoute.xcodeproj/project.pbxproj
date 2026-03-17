@@ -6,6 +6,10 @@
 	objectVersion = 70;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		FAE836B02F66E3AB00D119D9 /* Photos.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FAE836AF2F66E3AB00D119D9 /* Photos.framework */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		FAC06D352A9B5749002B70F2 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -30,6 +34,7 @@
 		FAC06D202A9B5747002B70F2 /* MotorbikeRoute.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MotorbikeRoute.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		FAC06D342A9B5749002B70F2 /* MotorbikeRouteTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MotorbikeRouteTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		FAC06D3E2A9B5749002B70F2 /* MotorbikeRouteUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MotorbikeRouteUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		FAE836AF2F66E3AB00D119D9 /* Photos.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Photos.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.2.sdk/System/Library/Frameworks/Photos.framework; sourceTree = DEVELOPER_DIR; };
 		FAEB185C2F52733500D0FC3C /* Architecture.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = Architecture.md; sourceTree = "<group>"; };
 		FAEB185D2F52733500D0FC3C /* Data-Pipeline.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "Data-Pipeline.md"; sourceTree = "<group>"; };
 		FAEB185E2F52733500D0FC3C /* Project-Overview.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "Project-Overview.md"; sourceTree = "<group>"; };
@@ -58,6 +63,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FAE836B02F66E3AB00D119D9 /* Photos.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -89,6 +95,7 @@
 				FAB2298C2E6C41F70082544D /* README.md */,
 				FAB2298D2E6C42180082544D /* .gitignore */,
 				FAB2298E2E6C42290082544D /* LICENSE */,
+				FAE836AE2F66E3AA00D119D9 /* Frameworks */,
 			);
 			sourceTree = "<group>";
 		};
@@ -100,6 +107,14 @@
 				FAC06D3E2A9B5749002B70F2 /* MotorbikeRouteUITests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		FAE836AE2F66E3AA00D119D9 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				FAE836AF2F66E3AB00D119D9 /* Photos.framework */,
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 		FAEB18622F52733500D0FC3C /* Docs */ = {
