@@ -143,8 +143,19 @@ final class TrackedRouteModel: ObservableObject {
     @Published private(set) var currentTrackRegionData: TrackRegionData?
     
     func loadRoute(with trackpoints: [[ProcessedTrackPoint]]) {
-        trackpointsByTrack = trackpoints
+        loadRoute(with: SegmentedRoute(subtracks: trackpoints, excluded: []))
+    }
+
+    func loadRoute(with route: SegmentedRoute) {
+        excludedTrackPoints = route.excluded
+        trackpointsByTrack = route.subtracks
         showAllTracks()
+    }
+
+    /// The full route, including the points left out of the subtracks, for
+    /// export and for writing back to the document.
+    var segmentedRoute: SegmentedRoute {
+        SegmentedRoute(subtracks: trackpointsByTrack, excluded: excludedTrackPoints)
     }
     
     func showAllTracks() {
@@ -212,6 +223,9 @@ final class TrackedRouteModel: ObservableObject {
     // A timer to delay the calculation of the track in the currently visible region on the map
     private var timer: Timer?
     
+    /// Points that are part of the route but of no subtrack, e.g. stops.
+    private(set) var excludedTrackPoints = [ProcessedTrackPoint]()
+
     private(set) var trackpointsByTrack = [[ProcessedTrackPoint]]() {
         didSet {
             self.subTracks = computeSubTracks()
@@ -529,13 +543,14 @@ extension TrackedRouteModel {
 
         importTask = Task { [weak self] in
             guard let self else { return }
-            let trackpointsByTrack = await ProcessedTrackPoint.processedTrackpoints(
+            let route = await ProcessedTrackPoint.segmentedRoute(
                 from: trackpoints,
                 progressPublisher: importProgress
             )
             guard !Task.isCancelled else { return }
 
-            self.trackpointsByTrack = trackpointsByTrack
+            self.excludedTrackPoints = route.excluded
+            self.trackpointsByTrack = route.subtracks
             self.showAllTracks()
             self.isCalculating = false
             self.importTask = nil

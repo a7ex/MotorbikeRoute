@@ -19,24 +19,12 @@ extension Array where Element == [ProcessedTrackPoint] {
         return exportString
     }
     
-    init(csvFilePath filepath: URL) async throws {
-        defer { filepath.stopAccessingSecurityScopedResource() }
-        if filepath.startAccessingSecurityScopedResource() {
-            do {
-                let text = try String(contentsOf: filepath)
-                await self.init(csvString: text)
-            } catch {
-                throw CSVParserError.readError(error)
-            }
-        } else {
-            throw CSVParserError.accessDenied
-        }
+    init(csvString data: String) async {
+        self = await SegmentedRoute(csvString: data).subtracks
     }
 
-    init(csvString data: String) async {
-        let lines = data.components(separatedBy: "\n")
-        let trackpoints = lines.compactMap(Self.readRecordFrom)
-        self = await ProcessedTrackPoint.processedTrackpoints(from: trackpoints)
+    fileprivate static func trackpoints(fromCSV data: String) -> [TrackPoint] {
+        data.components(separatedBy: "\n").compactMap(readRecordFrom)
     }
 
     private static let dateFmt: DateFormatter = {
@@ -46,7 +34,7 @@ extension Array where Element == [ProcessedTrackPoint] {
         return dateFormatter
     }()
 
-    private static func readRecordFrom(csvLine: String) -> TrackPoint? {
+    fileprivate static func readRecordFrom(csvLine: String) -> TrackPoint? {
         let fields = csvLine.components(separatedBy: "\t")
         guard fields.count == 4 else { return nil }
         guard let date = dateFmt.date(from: fields[0]) else { return nil }
@@ -57,16 +45,31 @@ extension Array where Element == [ProcessedTrackPoint] {
     }
 }
 
-enum CSVParserError: LocalizedError {
-    case accessDenied
+extension SegmentedRoute {
+    /// Serializes the whole route, excluded points included, so that a route
+    /// survives an import/export round trip unchanged. The column format is
+    /// unchanged: the CSV is simply the complete point log, in recorded order.
+    var csvRepresentation: String {
+        [allPointsInTimeOrder].csvRepresentation
+    }
+
+    init(csvString data: String) async {
+        let trackpoints = [[ProcessedTrackPoint]].trackpoints(fromCSV: data)
+        self = await ProcessedTrackPoint.segmentedRoute(from: trackpoints)
+    }
+}
+
+/// Errors raised while reading a route file, regardless of its format.
+enum RouteFileError: LocalizedError {
     case readError(Error)
-    
+    case noTrackpointsFound
+
     var errorDescription: String {
         switch self {
-        case .accessDenied:
-            return "Denied access"
         case .readError(let error):
-            return "Error opening text file: \(error.localizedDescription)"
+            return "Error opening route file: \(error.localizedDescription)"
+        case .noTrackpointsFound:
+            return "No usable trackpoints were found in this file."
         }
     }
 }

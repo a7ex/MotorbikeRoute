@@ -14,7 +14,7 @@
 
 ## Runtime flow (high level)
 1. App opens as a document-based app (`DocumentGroup`).
-2. Data comes from SwiftData (or CSV import).
+2. Data comes from SwiftData (or CSV/GPX import).
 3. `ProcessedTrackPoint.processedTrackpoints(...)` compacts/splits raw points.
 4. `TrackedRouteModel` drives map polyline, slider, marker, info text, subtrack selection, animation.
 5. Views observe model state and render map + inspector list/chart.
@@ -32,8 +32,16 @@
   - Handles region filtering, slider mapping, animation timer, info text.
 - `ProcessedTrackPoint`:
   - Workhorse preprocessing (speed, distance, marker text, split/stop logic).
+- `SegmentedRoute` / `SplitThresholds`:
+  - Result of the split (subtracks plus excluded points) and the sampling-rate
+    relative thresholds it uses.
 - `TrackPoint+CSV`:
   - Import/export boundary for text-based route data.
+- `TrackPoint+GPX`:
+  - Import/export boundary for GPX 1.0/1.1 route data.
+- `TrackPoint+RouteFile`:
+  - Picks the parser for a file on disk (`RouteFileFormat`) and owns the
+    security-scoped read.
 
 ## Architectural pain points
 - `TrackedRouteModel` has many responsibilities.

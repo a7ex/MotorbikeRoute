@@ -88,7 +88,9 @@ fastlane/test_output
 # https://github.com/johnno1962/injectionforxcode
 
 iOSInjectionProject/
-.agents
-AGENTS.md
-CLAUDE.md
+
+# Installed agent skills and machine-local agent settings.
+# The directives themselves (AGENTS.md, CLAUDE.md) and the pinned
+# skills-lock.json are tracked; see "Agent skills" in AGENTS.md.
+.agents/
 .claude/
