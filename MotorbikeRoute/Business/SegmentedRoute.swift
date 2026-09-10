@@ -64,6 +64,10 @@ struct SplitThresholds: Sendable {
     static let recordingPossibleStop: TimeInterval = 4
     static let recordingNewSubtrack: TimeInterval = 90
 
+    /// Speed in km/h below which the rider counts as standing still. Used both
+    /// for single points and for the average implied across a gap in the data.
+    static let stoppedSpeed: Double = 3
+
     init(trackpoints: [TrackPoint]) {
         let sampled = Self.ninetiethPercentileInterval(of: trackpoints)
         possibleStop = max(Self.recordingPossibleStop, sampled * 2)

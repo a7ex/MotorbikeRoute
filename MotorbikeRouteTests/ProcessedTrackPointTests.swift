@@ -74,7 +74,10 @@ struct ProcessedTrackPointTests {
         let start = Date(timeIntervalSince1970: 1_700_000_000)
         let firstSegment = makeLinearTrack(start: start, count: 12, interval: 1, startLatitude: 50.0, startLongitude: 8.0)
         let secondSegmentStart = start.addingTimeInterval(300)
-        let secondSegment = makeLinearTrack(start: secondSegmentStart, count: 12, interval: 1, startLatitude: 50.2, startLongitude: 8.2)
+        // Resumes where the first stretch ended: the bike stood still through
+        // the gap. A gap crossed at speed is not a pause and no longer splits,
+        // see SegmentationTests.aGapCoveredAtSpeedDoesNotStartANewSubtrack.
+        let secondSegment = makeLinearTrack(start: secondSegmentStart, count: 12, interval: 1, startLatitude: 50.011, startLongitude: 8.011)
 
         let output = await ProcessedTrackPoint.processedTrackpoints(from: firstSegment + secondSegment)
 

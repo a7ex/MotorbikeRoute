@@ -102,10 +102,13 @@ struct GPXImportTests {
         let start = Date(timeIntervalSince1970: 1_700_000_000)
         // Two segments, the second starting five minutes after the first ended.
         let first = GPXFixtures.trackPointElements(start: start, count: 12, latitudeOffset: 0)
+        // The second segment resumes where the first ended, so the five minute
+        // gap is a genuine pause rather than a jump across the map.
         let second = GPXFixtures.trackPointElements(
             start: start.addingTimeInterval(300),
             count: 12,
-            latitudeOffset: 1
+            latitudeOffset: 0.011,
+            longitudeOffset: 0.011
         )
         let gpx = GPXFixtures.wrapTrack(
             points: [first, second].joined(separator: "\n    </trkseg>\n    <trkseg>\n"),
@@ -238,7 +241,13 @@ struct GPXImportTests {
     func gpxRepresentationWritesOneSegmentPerSubtrack() async {
         let start = Date(timeIntervalSince1970: 1_700_000_000)
         let firstTrack = GPXFixtures.makeTrackpoints(start: start, count: 12)
-        let secondTrack = GPXFixtures.makeTrackpoints(start: start.addingTimeInterval(600), count: 12)
+        // Standing still for ten minutes where the first track ended.
+        let secondTrack = GPXFixtures.makeTrackpoints(
+            start: start.addingTimeInterval(600),
+            count: 12,
+            latitudeOffset: 0.011,
+            longitudeOffset: 0.011
+        )
         let processed = await ProcessedTrackPoint.processedTrackpoints(from: firstTrack + secondTrack)
         #expect(processed.count == 2)
 
@@ -330,10 +339,15 @@ private enum GPXFixtures {
         return formatter.string(from: date)
     }
 
-    static func trackPointElements(start: Date, count: Int, latitudeOffset: Double) -> String {
+    static func trackPointElements(
+        start: Date,
+        count: Int,
+        latitudeOffset: Double,
+        longitudeOffset: Double = 0
+    ) -> String {
         (0..<count).map { index in
             let latitude = 50.0 + latitudeOffset + (Double(index) * 0.001)
-            let longitude = 8.0 + (Double(index) * 0.001)
+            let longitude = 8.0 + longitudeOffset + (Double(index) * 0.001)
             let altitude = 100.0 + Double(index)
             let time = iso(start.addingTimeInterval(Double(index)))
             return """
@@ -386,12 +400,17 @@ private enum GPXFixtures {
         """
     }
 
-    static func makeTrackpoints(start: Date, count: Int) -> [TrackPoint] {
+    static func makeTrackpoints(
+        start: Date,
+        count: Int,
+        latitudeOffset: Double = 0,
+        longitudeOffset: Double = 0
+    ) -> [TrackPoint] {
         (0..<count).map { index in
             TrackPoint(
                 timestamp: start.addingTimeInterval(Double(index)),
-                latitude: 50.0 + (Double(index) * 0.001),
-                longitude: 8.0 + (Double(index) * 0.001),
+                latitude: 50.0 + latitudeOffset + (Double(index) * 0.001),
+                longitude: 8.0 + longitudeOffset + (Double(index) * 0.001),
                 altitude: 100.0 + Double(index)
             )
         }
