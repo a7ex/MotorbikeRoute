@@ -4,7 +4,7 @@ import Testing
 
 struct ProcessedTrackPointTests {
     @Test
-    func cleaningDuplicateDatesRemovesAdjacentDuplicateTimestamps() {
+    func cleaningDuplicateDatesRemovesAdjacentDuplicateTimestamps() throws {
         let start = Date(timeIntervalSince1970: 1_700_000_000)
         let input = [
             makeTrackPoint(at: start, latitude: 50.0, longitude: 8.0),
@@ -15,10 +15,10 @@ struct ProcessedTrackPointTests {
         let cleaned = input.cleaningDuplicateDates()
 
         #expect(cleaned.count == 2)
-        let first = cleaned.first
-        let second = cleaned.dropFirst().first
-        #expect(first?.timestamp == start)
-        #expect(second?.timestamp == start.addingTimeInterval(1))
+        let first = try #require(cleaned.first)
+        let second = try #require(cleaned.dropFirst().first)
+        #expect(first.timestamp == start)
+        #expect(second.timestamp == start.addingTimeInterval(1))
     }
 
     @Test
@@ -56,7 +56,7 @@ struct ProcessedTrackPointTests {
     }
 
     @Test
-    func processedTrackpointsSortsInputByTimestamp() async {
+    func processedTrackpointsSortsInputByTimestamp() async throws {
         let start = Date(timeIntervalSince1970: 1_700_000_000)
         var input = makeLinearTrack(start: start, count: 12, interval: 1, startLatitude: 50.0, startLongitude: 8.0)
         input.reverse()
@@ -64,13 +64,13 @@ struct ProcessedTrackPointTests {
         let output = await ProcessedTrackPoint.processedTrackpoints(from: input)
 
         #expect(output.count == 1)
-        let firstSegment = output.first
-        #expect(firstSegment?.count == 12)
-        #expect(firstSegment?.first?.trackPoint.timestamp == start)
+        let firstSegment = try #require(output.first)
+        #expect(firstSegment.count == 12)
+        #expect(firstSegment.first?.trackPoint.timestamp == start)
     }
 
     @Test
-    func processedTrackpointsSplitsTrackOnLargeTimeGap() async {
+    func processedTrackpointsSplitsTrackOnLargeTimeGap() async throws {
         let start = Date(timeIntervalSince1970: 1_700_000_000)
         let firstSegment = makeLinearTrack(start: start, count: 12, interval: 1, startLatitude: 50.0, startLongitude: 8.0)
         let secondSegmentStart = start.addingTimeInterval(300)
@@ -79,10 +79,10 @@ struct ProcessedTrackPointTests {
         let output = await ProcessedTrackPoint.processedTrackpoints(from: firstSegment + secondSegment)
 
         #expect(output.count == 2)
-        let firstOutSegment = output.first
-        let secondOutSegment = output.dropFirst().first
-        #expect(firstOutSegment?.count == 12)
-        #expect(secondOutSegment?.count == 12)
+        let firstOutSegment = try #require(output.first)
+        let secondOutSegment = try #require(output.dropFirst().first)
+        #expect(firstOutSegment.count == 12)
+        #expect(secondOutSegment.count == 12)
     }
 
     @Test
@@ -96,7 +96,7 @@ struct ProcessedTrackPointTests {
     }
 
     @Test
-    func processedTrackpointsRemovesDuplicateTimestampsDuringProcessing() async {
+    func processedTrackpointsRemovesDuplicateTimestampsDuringProcessing() async throws {
         let start = Date(timeIntervalSince1970: 1_700_000_000)
         var input = makeLinearTrack(start: start, count: 12, interval: 1, startLatitude: 50.0, startLongitude: 8.0)
         input.insert(
@@ -111,12 +111,12 @@ struct ProcessedTrackPointTests {
         let output = await ProcessedTrackPoint.processedTrackpoints(from: input)
 
         #expect(output.count == 1)
-        let firstSegment = output.first
-        #expect(firstSegment?.count == 12)
+        let firstSegment = try #require(output.first)
+        #expect(firstSegment.count == 12)
     }
 
     @Test
-    func processedTrackpointsSplitsTrackAfterLongStopCluster() async {
+    func processedTrackpointsSplitsTrackAfterLongStopCluster() async throws {
         let start = Date(timeIntervalSince1970: 1_700_000_000)
         let firstMoving = makeLinearTrack(start: start, count: 12, interval: 1, startLatitude: 50.0, startLongitude: 8.0)
 
@@ -144,17 +144,15 @@ struct ProcessedTrackPointTests {
         let output = await ProcessedTrackPoint.processedTrackpoints(from: firstMoving + stopCluster + secondMoving)
 
         #expect(output.count == 2)
-        let firstOutSegment = output.first
-        let secondOutSegment = output.dropFirst().first
-        #expect((firstOutSegment?.count ?? 0) >= 11)
-        #expect((secondOutSegment?.count ?? 0) >= 11)
-        #expect((firstOutSegment?.count ?? 0) + (secondOutSegment?.count ?? 0) < (firstMoving.count + stopCluster.count + secondMoving.count))
+        let firstOutSegment = try #require(output.first)
+        let secondOutSegment = try #require(output.dropFirst().first)
+        #expect(firstOutSegment.count >= 11)
+        #expect(secondOutSegment.count >= 11)
+        #expect(firstOutSegment.count + secondOutSegment.count < (firstMoving.count + stopCluster.count + secondMoving.count))
 
-        let firstEnd = firstOutSegment?.last?.trackPoint.timestamp
-        let secondStart = secondOutSegment?.first?.trackPoint.timestamp
-        #expect(firstEnd != nil)
-        #expect(secondStart != nil)
-        #expect((firstEnd ?? .distantFuture) < (secondStart ?? .distantPast))
+        let firstEnd = try #require(firstOutSegment.last?.trackPoint.timestamp)
+        let secondStart = try #require(secondOutSegment.first?.trackPoint.timestamp)
+        #expect(firstEnd < secondStart)
     }
 
     private func makeLinearTrack(

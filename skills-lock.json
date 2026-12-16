@@ -1,33 +1,29 @@
 {
+  "version": 1,
   "skills": {
     "swift-concurrency-pro": {
-      "commit": "bee3f69ba17142da148d3c5406f148ed62592b69",
-      "computedHash": "7114b0d918f5fe384bb357c9887790a167670fe5fbd3b0d837ca75a4ef9ae9bd",
-      "skillPath": "swift-concurrency-pro/SKILL.md",
       "source": "twostraws/swift-concurrency-agent-skill",
-      "sourceType": "github"
+      "sourceType": "github",
+      "skillPath": "swift-concurrency-pro/SKILL.md",
+      "computedHash": "db6c88d8da1a264188a2ad826a0ed73d227384315b27e47f3bb6b78ca1a3df40"
     },
     "swift-testing-pro": {
-      "commit": "2d6bba14a3c8bf3694f218b92fffe617c41ae43e",
-      "computedHash": "9b4907e1b8fe535b8626a2bf40e7b2857d76f61cec9b2e112e186f62d4a05e20",
-      "skillPath": "swift-testing-pro/SKILL.md",
       "source": "twostraws/swift-testing-agent-skill",
-      "sourceType": "github"
+      "sourceType": "github",
+      "skillPath": "swift-testing-pro/SKILL.md",
+      "computedHash": "576d9b4705c76262095e2470e99bb9a89324ac4467e7ee54b7032697a8789b3d"
     },
     "swiftdata-pro": {
-      "commit": "8051f177a0076e7fd45bdf4ee687b070ba58fdc6",
-      "computedHash": "c99efc1e8706bd0fbbfd9c6e9ee6e54466288a3038af8456a676a676ca163035",
+      "source": "twostraws/swiftdata-agent-skill",
+      "sourceType": "github",
       "skillPath": "swiftdata-pro/SKILL.md",
-      "source": "twostraws/SwiftData-Agent-Skill",
-      "sourceType": "github"
+      "computedHash": "2f979bad98ea3a6744084c5f93e27897f02e8d0ffe15dd03042e88aaae4da14c"
     },
     "swiftui-pro": {
-      "commit": "f2920b63995263f57b3e198674e89a602efba6d2",
-      "computedHash": "5ae476da16f2b0af60385b856cdcb121a4f4675ddc06c27e81259f12e987aeb1",
-      "skillPath": "swiftui-pro/SKILL.md",
       "source": "twostraws/swiftui-agent-skill",
-      "sourceType": "github"
+      "sourceType": "github",
+      "skillPath": "swiftui-pro/SKILL.md",
+      "computedHash": "07033426e384295a4b49cf0b2ffdefd4098cae4af53fef16bc1f2d9281118c41"
     }
-  },
-  "version": 2
+  }
 }

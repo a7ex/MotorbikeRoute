@@ -76,3 +76,21 @@ If SwiftData is configured to use CloudKit:
 ## PR instructions
 
 - If installed, make sure SwiftLint returns no warnings or errors before committing.
+
+
+## Agent skills
+
+The Swift, SwiftUI, SwiftData, and concurrency style rules above are also
+maintained as installable agent skills by Paul Hudson (Hacking with Swift). The
+skills are the authoritative, versioned source for that generic guidance; this
+file holds the rules specific to *this* project.
+
+Installed skills are pinned by hash in `skills-lock.json`, which is committed.
+The skills themselves are not: they land in `.agents/skills/`, with `.claude/`
+holding `settings.local.json` and a `skills/` folder of symlinks into
+`.agents/skills/`. Both directories are gitignored, because they are installed
+artifacts and machine-local settings.
+
+See **Agent skills** in the [README](README.md#agent-skills) for the commands to
+install, restore and update them. They are kept in one place only, so that the
+two files cannot drift apart.

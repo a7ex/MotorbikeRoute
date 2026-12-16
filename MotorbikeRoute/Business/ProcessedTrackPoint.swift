@@ -72,18 +72,30 @@ extension ProcessedTrackPoint {
         self.speed = speed
     }
 
-    /// This is the "workhorse". It calculates all the precomputed values and may take several seconds
-    /// for a large list of trackPoints. (4 seconds for 40K trackpoints), therefore it is async.
-    /// 
+    /// Convenience for callers that only need the subtracks.
+    ///
     /// - Parameters:
     ///   - input: list of trackPoints from SwiftData (recorded coordinates with timestamp)
     ///   - progressPublisher: Publisher object to update the UI (progress bar or similar)
-    /// - Returns: List of Lists with trackpoints subdivided in subTracks (split up at each stop/pause
-    /// )
+    /// - Returns: List of Lists with trackpoints subdivided in subTracks (split up at each stop/pause)
     static func processedTrackpoints(
         from input: [TrackPoint],
         progressPublisher: PassthroughSubject<(Int, Int), Never>? = nil
     ) async -> [[ProcessedTrackPoint]] {
+        await segmentedRoute(from: input, progressPublisher: progressPublisher).subtracks
+    }
+
+    /// This is the "workhorse". It calculates all the precomputed values and may take several seconds
+    /// for a large list of trackPoints. (4 seconds for 40K trackpoints), therefore it is async.
+    ///
+    /// - Parameters:
+    ///   - input: list of trackPoints from SwiftData (recorded coordinates with timestamp)
+    ///   - progressPublisher: Publisher object to update the UI (progress bar or similar)
+    /// - Returns: The subtracks to display, plus every point that was left out of them.
+    static func segmentedRoute(
+        from input: [TrackPoint],
+        progressPublisher: PassthroughSubject<(Int, Int), Never>? = nil
+    ) async -> SegmentedRoute {
 
         // first sort the input by date
         // This step could be omitted, as we query the points sorted from SwiftData.
@@ -99,11 +111,19 @@ extension ProcessedTrackPoint {
         // the store for all points / all subTracks
         var processedData = [[ProcessedTrackPoint]]()
 
+        // Points that end up in no subtrack at all. They are kept rather than
+        // dropped, so that importing and exporting a route loses nothing.
+        var excluded = [ProcessedTrackPoint]()
+
         // For tiny samples we skip processing entirely to avoid unstable split/smoothing logic.
         guard cnt >= 4 else {
             progressPublisher?.send(completion: .finished)
-            return processedData
+            return SegmentedRoute(subtracks: processedData, excluded: excluded)
         }
+
+        // Thresholds measured against how densely this particular track was
+        // sampled, instead of against constants that assume 1 Hz recording.
+        let thresholds = SplitThresholds(trackpoints: trackpoints)
 
         // send update to the UI
         progressPublisher?.send((0, cnt))
@@ -123,33 +143,40 @@ extension ProcessedTrackPoint {
         var possibleSplit = [Int]()
 
         for index in 1..<(cnt - 1) {
-            // If the time distance between two consecutive points is more than 90 seconds, we split into a subtrack
-            if trackpoints[index].timestamp.timeIntervalSince(currentPoint.timestamp) > 90 {
-                // a subtrack with less than 10 points is just discarded
-                // if all points are within a certain area, we discard them as well
+            // If the time distance between two consecutive points is long enough for this track,
+            // we split into a subtrack
+            if trackpoints[index].timestamp.timeIntervalSince(currentPoint.timestamp) > thresholds.newSubtrack {
+                // a subtrack with less than 10 points is just kept aside
+                // if all points are within a certain area, we keep them aside as well
                 if processed.count > 10,
                    !areAllInsideRadius(radius: 0.0002, points: processed) {
                     processedData.append(processed)
+                } else {
+                    excluded.append(contentsOf: processed)
                 }
                 // start a new subTrack
                 processed = [ProcessedTrackPoint]()
             } else {
                 // We gather adjacent points, which "look like" not moving.
-                if trackpoints[index].timestamp.timeIntervalSince(currentPoint.timestamp) > 4 ||
+                if trackpoints[index].timestamp.timeIntervalSince(currentPoint.timestamp) > thresholds.possibleStop ||
                     currentProcessed.speed < 3 ||
                     currentProcessed.distanceToPreviousPoint < 1 {
                     possibleSplit.append(processed.count)
                 } else {
                     // If there are more than 5 consecutive points, which "look like" not moving...
                     if possibleSplit.count > 5 {
-                        // we first remove all of the points, which apparently are a stop
-                        processed.removeLast(min(possibleSplit.count, processed.count))
+                        // we first set aside all of the points, which apparently are a stop
+                        let stopPointCount = min(possibleSplit.count, processed.count)
+                        excluded.append(contentsOf: processed.suffix(stopPointCount))
+                        processed.removeLast(stopPointCount)
 
                         // again only subtracks with more than 10...
                         // ...and not all within a certain area
                         if processed.count > 10,
                            !areAllInsideRadius(radius: 0.0002, points: processed) {
                             processedData.append(processed)
+                        } else {
+                            excluded.append(contentsOf: processed)
                         }
                         // start a new subTrack
                         processed = [ProcessedTrackPoint]()
@@ -177,12 +204,14 @@ extension ProcessedTrackPoint {
         processed.append(last)
         if processed.count > 10 {
             processedData.append(processed)
+        } else {
+            excluded.append(contentsOf: processed)
         }
 
         progressPublisher?.send((cnt, cnt))
         progressPublisher?.send(completion: .finished)
 
-        return processedData
+        return SegmentedRoute(subtracks: processedData, excluded: excluded)
     }
 
     private static func areAllInsideRadius(radius: CGFloat, points: [ProcessedTrackPoint]) -> Bool {

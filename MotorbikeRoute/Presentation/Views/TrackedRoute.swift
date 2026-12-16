@@ -19,7 +19,7 @@ struct TrackedRoute: View {
     private var trackpoints: [TrackPoint]
 
 #if os(iOS)
-    @StateObject private var locationObserver = LocationObserver()
+    @State private var locationObserver = LocationObserver()
 #endif
 
     @StateObject private var model = TrackedRouteModel()
@@ -30,8 +30,10 @@ struct TrackedRoute: View {
     @State private var showEntireTrack = true
 
     @State private var showImporter = false
-    @State private var showExporter = false
-    @State private var exportDocument: CSVDocument?
+    @State private var showCSVExporter = false
+    @State private var showGPXExporter = false
+    @State private var csvExportDocument: CSVDocument?
+    @State private var gpxExportDocument: GPXDocument?
 
     @State private var showAlert = false
     @State private var alertText = "An error occurred"
@@ -47,16 +49,26 @@ struct TrackedRoute: View {
             iPadTopToolbar
         }
 #endif
-        .fileImporter(isPresented: $showImporter, allowedContentTypes: [.text]) { result in
+        .fileImporter(isPresented: $showImporter, allowedContentTypes: [.text, .gpx]) { result in
             if case let .success(filepath) = result {
                 importTrackpoints(from: filepath)
             }
         }
-        .fileExporter(isPresented: $showExporter, document: exportDocument, contentType: .plainText, defaultFilename: "Route.csv") { result in
-            if case let .failure(error) = result {
-                alertText = error.localizedDescription
-                showAlert = true
-            }
+        .fileExporter(
+            isPresented: $showCSVExporter,
+            document: csvExportDocument,
+            contentType: .plainText,
+            defaultFilename: RouteFileFormat.csv.defaultFilename
+        ) { result in
+            handleExportResult(result)
+        }
+        .fileExporter(
+            isPresented: $showGPXExporter,
+            document: gpxExportDocument,
+            contentType: .gpx,
+            defaultFilename: RouteFileFormat.gpx.defaultFilename
+        ) { result in
+            handleExportResult(result)
         }
         .alert(isPresented: $showAlert) {
             Alert(title: Text(alertText))
@@ -79,6 +91,9 @@ struct TrackedRoute: View {
         }
         .focusedSceneValue(\.importAction) { url in
             importTrackpoints(from: url)
+        }
+        .focusedSceneValue(\.exportAction) { format in
+            exportTrackpoints(as: format)
         }
     }
 
@@ -259,7 +274,7 @@ struct TrackedRoute: View {
                     Button {
                         showImporter = true
                     } label: {
-                        Label("Import from csv", systemImage: "square.and.arrow.down")
+                        Label("Import route file", systemImage: "square.and.arrow.down")
                     }
                     .frame(maxWidth: .infinity, alignment: .center)
                 }
@@ -314,9 +329,17 @@ struct TrackedRoute: View {
             }
         }
         ToolbarItem {
-            Button(action: exportTrackpoints) {
+            Menu {
+                Button("Export as CSV…") {
+                    exportTrackpoints(as: .csv)
+                }
+                Button("Export as GPX…") {
+                    exportTrackpoints(as: .gpx)
+                }
+            } label: {
                 Label("Export", systemImage: "square.and.arrow.up")
             }
+            .disabled(model.trackpointsByTrack.isEmpty)
         }
         ToolbarItem {
             Button {
@@ -508,23 +531,45 @@ struct TrackedRoute: View {
     }
     #endif
 
-    private func exportTrackpoints() {
-        let exportString = model.trackpointsByTrack.csvRepresentation
-        exportDocument = CSVDocument(initialText: exportString)
-        showExporter = true
+    private func exportTrackpoints(as format: RouteFileFormat) {
+        // The whole route is written, stops included, so that exporting and
+        // importing again reproduces the document rather than eroding it.
+        let route = model.segmentedRoute
+        switch format {
+        case .csv:
+            csvExportDocument = CSVDocument(initialText: route.csvRepresentation)
+            showCSVExporter = true
+        case .gpx:
+            gpxExportDocument = GPXDocument(initialText: route.gpxRepresentation)
+            showGPXExporter = true
+        }
+    }
+
+    private func handleExportResult(_ result: Result<URL, Error>) {
+        if case let .failure(error) = result {
+            alertText = error.localizedDescription
+            showAlert = true
+        }
     }
 
     private func importTrackpoints(from filepath: URL) {
         Task {
             do {
-                let tracks = try await [[ProcessedTrackPoint]](csvFilePath: filepath)
-                clearAll()
-                for track in tracks {
-                    for point in track {
-                        self.modelContext.insert(point.trackPoint)
-                    }
+                let route = try await SegmentedRoute(routeFilePath: filepath)
+                // Leave the existing route untouched when a file yields nothing,
+                // rather than silently replacing it with an empty track.
+                guard !route.isEmpty else {
+                    throw RouteFileError.noTrackpointsFound
                 }
-                model.loadRoute(with: tracks)
+                clearAll()
+                // Every parsed point is stored, including the ones the
+                // segmentation kept out of the subtracks, so the document holds
+                // the file as it was read.
+                for point in route.allPointsInTimeOrder {
+                    self.modelContext.insert(point.trackPoint)
+                }
+                try? self.modelContext.save()
+                model.loadRoute(with: route)
             } catch {
                 self.alertText = error.localizedDescription
                 self.showAlert = true
@@ -536,5 +581,6 @@ struct TrackedRoute: View {
         for trackpoint in trackpoints {
             modelContext.delete(trackpoint)
         }
+        try? modelContext.save()
     }
 }

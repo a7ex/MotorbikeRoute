@@ -8,22 +8,26 @@
 import Foundation
 import SwiftData
 
-class LocationObserver: ObservableObject {
-    @Published var isTracking = false
+@MainActor
+@Observable
+class LocationObserver {
+    var isTracking = false
     private let locationTracker = LocationTracker()
     private var modelContext: ModelContext?
-    
+
     func startTrackingLocations(into modelContext: ModelContext) {
         self.modelContext = modelContext
         locationTracker.onUpdateLocation { [weak self] trackPoint in
-            if let ctx = self?.modelContext {
+            Task { @MainActor in
+                guard let self, let ctx = self.modelContext else { return }
                 ctx.insert(trackPoint)
+                try? ctx.save()
             }
         }
         locationTracker.startTrackingLocations()
         isTracking = true
     }
-    
+
     func stopTrackingLocations() {
         locationTracker.stopTrackingLocations()
         self.modelContext = nil

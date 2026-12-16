@@ -3,6 +3,10 @@ import MapKit
 import Testing
 @testable import MotorbikeRoute
 
+extension Tag {
+    @Tag static var slow: Tag
+}
+
 @MainActor
 struct TrackedRouteModelTests {
     @Test
@@ -29,13 +33,13 @@ struct TrackedRouteModelTests {
     }
 
     @Test
-    func currentSubTrackFiltersCoordsAndShowAllTracksResets() async {
+    func currentSubTrackFiltersCoordsAndShowAllTracksResets() async throws {
         let sut = TrackedRouteModel()
         let first = await makeProcessedSubtrack(start: Date(timeIntervalSince1970: 1_700_000_000), count: 12)
         let second = await makeProcessedSubtrack(start: Date(timeIntervalSince1970: 1_700_000_500), count: 11)
         sut.loadRoute(with: [first, second])
 
-        let secondSubtrack = sut.subTracks.dropFirst().first
+        let secondSubtrack = try #require(sut.subTracks.dropFirst().first)
         sut.currentSubTrack = secondSubtrack
         #expect(sut.coords.count == 11)
 
@@ -117,17 +121,17 @@ struct TrackedRouteModelTests {
     }
 
     @Test
-    func currentTrackpointUpdatesCurrentCoordinateAndSliderPosition() async {
+    func currentTrackpointUpdatesCurrentCoordinateAndSliderPosition() async throws {
         let sut = TrackedRouteModel()
         let points = await makeProcessedSubtrack(start: Date(timeIntervalSince1970: 1_700_000_000), count: 12)
         sut.currentTrackpoints = points
         sut.direction = .leftToRight
 
-        let selectedPoint = points.dropFirst(6).first
+        let selectedPoint = try #require(points.dropFirst(6).first)
         sut.currentTrackpoint = selectedPoint
 
-        #expect(sut.currentCoordinate?.latitude == selectedPoint?.coord.latitude)
-        #expect(sut.currentCoordinate?.longitude == selectedPoint?.coord.longitude)
+        #expect(sut.currentCoordinate?.latitude == selectedPoint.coord.latitude)
+        #expect(sut.currentCoordinate?.longitude == selectedPoint.coord.longitude)
         #expect(sut.sliderValue > 0.5)
     }
 
@@ -190,7 +194,7 @@ struct TrackedRouteModelTests {
         #expect(sut.coords.count == expectedSecond.count)
     }
 
-    @Test
+    @Test(.tags(.slow))
     func recalculateRegionStopsAnimationBeforeVisibleTrackUpdate() async throws {
         let sut = TrackedRouteModel()
         let points = await makeProcessedSubtrack(start: Date(timeIntervalSince1970: 1_700_000_000), count: 100)
@@ -210,7 +214,7 @@ struct TrackedRouteModelTests {
         #expect(sut.isPlayingAnimation == false)
     }
 
-    @Test
+    @Test(.tags(.slow))
     func recalculateRegionWithNoVisiblePointsSetsNoRouteText() async throws {
         let sut = TrackedRouteModel()
         let track = await makeProcessedSubtrack(start: Date(timeIntervalSince1970: 1_700_000_000), count: 12)
@@ -227,7 +231,7 @@ struct TrackedRouteModelTests {
         #expect(sut.infoText.contains("Bring a route"))
     }
 
-    @Test
+    @Test(.tags(.slow))
     func recalculateRegionWithSameRegionIsIgnored() async throws {
         let sut = TrackedRouteModel()
         let track = await makeProcessedSubtrack(start: Date(timeIntervalSince1970: 1_700_000_000), count: 12)
@@ -249,7 +253,7 @@ struct TrackedRouteModelTests {
         #expect(sut.isCalculating == firstIsCalculating)
     }
 
-    @Test
+    @Test(.tags(.slow))
     func recalculateRegionWithTinyJitterIsIgnored() async throws {
         let sut = TrackedRouteModel()
         let track = await makeProcessedSubtrack(start: Date(timeIntervalSince1970: 1_700_000_000), count: 20)
@@ -284,13 +288,10 @@ struct TrackedRouteModelTests {
 
     private func loadTestDataFromFile() async throws -> [[ProcessedTrackPoint]] {
         let bundle = Bundle(for: BundleLocator.self)
-        guard let url = bundle.url(forResource: "Route", withExtension: "csv") else {
-            throw NSError(
-                domain: "MotorbikeRouteTests",
-                code: 1,
-                userInfo: [NSLocalizedDescriptionKey: "Unable to find resource 'Route.csv'"]
-            )
-        }
+        let url = try #require(
+            bundle.url(forResource: "Route", withExtension: "csv"),
+            "Unable to find resource 'Route.csv'"
+        )
         let data = try String(contentsOf: url)
         return await [[ProcessedTrackPoint]](csvString: data)
     }
@@ -314,7 +315,6 @@ struct TrackedRouteModelTests {
 
     private func waitUntil(
         timeoutSeconds: Double,
-        pollIntervalNanos: UInt64 = 50_000_000,
         condition: @escaping @MainActor () -> Bool
     ) async throws {
         let timeoutDate = Date().addingTimeInterval(timeoutSeconds)
@@ -322,7 +322,7 @@ struct TrackedRouteModelTests {
             if condition() {
                 return
             }
-            try await Task.sleep(nanoseconds: pollIntervalNanos)
+            try await Task.sleep(for: .milliseconds(50))
         }
         Issue.record("Timed out waiting for condition after \(timeoutSeconds) seconds")
     }

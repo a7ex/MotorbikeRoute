@@ -14,7 +14,7 @@ final class TrackPoint: Sendable {
     var latitude: Double
     var longitude: Double
     var altitude: Double
-    
+
     init(
         timestamp: Date,
         latitude: Double,
