@@ -12,6 +12,7 @@ struct TrackedRouteMapView: View {
     @EnvironmentObject var model: TrackedRouteModel
 
     @State private var position: MapCameraPosition = .automatic
+    @State private var photoProvider = PhotoTimelineProvider()
 
     private let speedScaleMax = 200.0
     private let metricLabelMinWidth: CGFloat = 110
@@ -145,6 +146,9 @@ struct TrackedRouteMapView: View {
             .padding(.bottom, 80)
 #endif
         }
+        .overlay(alignment: .topLeading) {
+            photoThumbnailOverlay
+        }
         .mapStyle(mapStyle) // standard, hybrid or imagery
         .safeAreaInset(edge: .bottom) {
             HStack {
@@ -186,6 +190,49 @@ struct TrackedRouteMapView: View {
             MapCompass()
             MapScaleView()
         }
+        .task {
+            loadPhotosForCurrentSection()
+        }
+        .onChange(of: model.subTracks) { _, _ in
+            loadPhotosForCurrentSection()
+        }
+        .onChange(of: model.currentSubTrack) { _, _ in
+            loadPhotosForCurrentSection()
+        }
+        .onChange(of: model.currentTrackpoint) { _, newValue in
+            photoProvider.updateForDate(newValue?.trackPoint.timestamp)
+        }
+    }
+
+    private func loadPhotosForCurrentSection() {
+        if let sub = model.currentSubTrack {
+            photoProvider.loadAssets(from: sub.begin, to: sub.end)
+        } else {
+            guard let first = model.subTracks.first?.begin,
+                  let last = model.subTracks.last?.end else { return }
+            photoProvider.loadAssets(from: first, to: last)
+        }
+    }
+
+    @ViewBuilder
+    private var photoThumbnailOverlay: some View {
+        if let thumbnail = photoProvider.currentThumbnail {
+            platformImage(thumbnail)
+                .resizable()
+                .scaledToFill()
+                .frame(width: 64, height: 64)
+                .clipShape(.rect(cornerRadius: 8))
+                .shadow(radius: 4)
+                .padding()
+        }
+    }
+
+    private func platformImage(_ image: PlatformImage) -> Image {
+        #if canImport(UIKit)
+        Image(uiImage: image)
+        #else
+        Image(nsImage: image)
+        #endif
     }
 
     @ViewBuilder
